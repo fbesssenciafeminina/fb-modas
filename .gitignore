@@ -8,3 +8,6 @@ backups/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Atalho para publicar (fica só no seu computador)
+publicar.bat
