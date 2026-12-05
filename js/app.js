@@ -170,9 +170,15 @@
       nav.querySelectorAll("[data-menu][aria-expanded]").forEach((x) => x.setAttribute("aria-expanded", String(x === a)));
       mega.hidden = false;
     };
+    // Só abre ao passar o mouse depois que a pessoa realmente mexeu o mouse na página,
+    // e só se ele ficar um instante em cima (assim não abre sozinho quando a página
+    // carrega com o mouse parado em cima de "Mesa", nem ao cruzar o menu sem querer).
+    let mexeuMouse = false, hoverTimer = null;
+    document.addEventListener("mousemove", (e) => { if (e.movementX || e.movementY) mexeuMouse = true; });
     nav.querySelectorAll("[data-menu]").forEach((a) => {
-      a.addEventListener("mouseenter", () => showMega(a));
-      a.addEventListener("focus", () => showMega(a));
+      a.addEventListener("mouseenter", () => { if (!mexeuMouse) return; clearTimeout(hoverTimer); hoverTimer = setTimeout(() => showMega(a), 150); });
+      a.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
+      a.addEventListener("focus", () => { if (a.matches(":focus-visible")) showMega(a); }); // só pelo teclado (Tab)
       if (!subsDe(a.dataset.menu).length) return;
       a.addEventListener("click", (e) => {
         e.preventDefault(); // não sai da página: só mostra as subcategorias
