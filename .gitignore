@@ -1,0 +1,10 @@
+# Configuração de teste do Claude (não faz parte do site)
+.claude/
+
+# Cópias de segurança automáticas do admin (ficam só no seu computador)
+backups/
+
+# Arquivos do sistema
+Thumbs.db
+desktop.ini
+.DS_Store

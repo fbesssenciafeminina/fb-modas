@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produtos — FB Modas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/produtos.js"></script>
+<script src="js/tema.js"></script>
+</head>
+<body data-page="categoria">
+<div id="site-header"></div>
+
+<main class="container">
+  <nav class="crumbs" aria-label="Você está em"><a href="index.html">Home</a><span aria-hidden="true">›</span><span id="crumb"></span></nav>
+  <div class="cat-head">
+    <div><h1 id="cat-title">Produtos</h1><p id="count"></p></div>
+    <label>Ordenar por
+      <select id="sort">
+        <option value="relevancia">Relevância</option>
+        <option value="novos">Lançamentos</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+        <option value="desconto">Maior desconto</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-outline filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters" onclick="const o=document.getElementById('filters').classList.toggle('open');this.setAttribute('aria-expanded',o);this.firstChild.textContent=o?'Fechar filtros ':'Filtrar produtos ';">Filtrar produtos <span id="filter-badge"></span></button>
+  </div>
+  <div class="cat-layout">
+    <aside class="filters" id="filters" aria-label="Filtros"></aside>
+    <div class="cat-results" id="results"></div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+</body>
+</html>

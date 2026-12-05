@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração — FB Modas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: var(--bg); }
+  .adm-top { background: var(--dark); color: #fff; position: sticky; top: 0; z-index: 30; }
+  .adm-top .container { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; }
+  .adm-top b { font-family: var(--serif); font-size: 22px; }
+  .adm-top small { color: #E8D3D8; margin-left: 8px; }
+  .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .adm-actions .btn-outline { background: transparent; color: #fff; border-color: #8B6A75; }
+  .adm-actions .btn-outline:hover { color: #fff; border-color: #fff; }
+  .adm-actions .btn-outline:disabled { opacity: .45; cursor: not-allowed; }
+  .status { font-size: 13px; color: #E8D3D8; }
+  .status.dirty { color: #FFD7A8; font-weight: 600; }
+  .tabs-bar { display: flex; gap: 2px; flex-wrap: wrap; margin: 20px 0 16px; border-bottom: 1px solid var(--line-2); }
+  .tabs-bar button { border: 0; background: transparent; padding: 12px 16px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+  .tabs-bar button[aria-selected="true"] { color: var(--brand-ink); border-bottom-color: var(--brand); }
+  .panel[hidden] { display: none; }
+  .panel { padding-bottom: 80px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .box + .box { margin-top: 16px; }
+  .help { font-size: 14px; color: var(--body); line-height: 1.6; background: var(--brand-soft); border-radius: 12px; padding: 14px 18px; margin: 0 0 16px; }
+  .help b { color: var(--brand-ink); }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .stats button { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; text-align: left; min-width: 110px; color: var(--ink); }
+  .stats button b { display: block; font-size: 22px; font-family: var(--serif); }
+  .stats button span { font-size: 12px; color: var(--muted); }
+  .stats button.warn b { color: var(--sale); }
+  .prod-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .prod-list { flex: 1 1 320px; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
+  .prod-list input[type=search], .prod-list select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 12px; font-size: 14px; background: #fff; }
+  .list-filters { display: flex; gap: 8px; }
+  .list-filters select { flex: 1; min-width: 0; }
+  .select-all { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .prod-items { display: flex; flex-direction: column; gap: 6px; max-height: 64vh; overflow-y: auto; padding-right: 4px; }
+  .prod-row { display: flex; align-items: center; gap: 6px; }
+  .prod-row input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
+  .prod-item { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; width: 100%; font-size: 14px; color: var(--ink); min-width: 0; }
+  .prod-item[aria-current="true"] { border-color: var(--brand); background: var(--brand-soft); }
+  .prod-item .ph { width: 44px; height: 54px; flex: none; border-radius: 6px; font-size: 9px; overflow: hidden; }
+  .prod-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-left: 4px; background: var(--sand); color: var(--body); }
+  .tag.red { background: #F6DADA; color: #8A2F22; }
+  .tag.gray { background: #E9E4E5; color: #4A3F42; }
+  .bulk { background: var(--dark); color: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .bulk[hidden] { display: none; }
+  .bulk .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bulk select, .bulk input { min-height: 40px; border-radius: 8px; border: 0; padding: 0 10px; font-size: 14px; flex: 1; min-width: 120px; }
+  .editor { flex: 999 1 480px; min-width: 0; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 20px; }
+  .form .full { grid-column: 1 / -1; }
+  .f label, .f .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .f input[type=text], .f input[type=url], .f input:not([type]), .f select, .f textarea {
+    width: 100%; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fff; color: var(--ink); font-family: inherit; }
+  .f textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+  .f .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .switches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; background: #fff; }
+  .switch input { width: 18px; height: 18px; accent-color: var(--brand); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; font-weight: 500; margin: 0; cursor: pointer; background: #fff; }
+  .chips input { accent-color: var(--brand); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-2); display: inline-block; }
+  .gallery-edit { display: flex; flex-wrap: wrap; gap: 12px; }
+  .g-item { width: 120px; display: flex; flex-direction: column; gap: 6px; }
+  .g-item .ph { width: 120px; height: 150px; border-radius: 10px; overflow: hidden; position: relative; }
+  .g-item .main-tag { position: absolute; left: 6px; top: 6px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .g-tools { display: flex; gap: 4px; justify-content: space-between; }
+  .g-tools button { flex: 1; min-height: 32px; border: 1px solid var(--line-2); background: #fff; border-radius: 8px; font-size: 13px; color: var(--ink); }
+  .g-tools button.rm { color: var(--sale); }
+  .f .g-add, .g-add { width: 120px; height: 150px; border: 2px dashed var(--line-2); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--brand-ink); cursor: pointer; text-align: center; padding: 8px; font-weight: 600; }
+  .g-add:hover { border-color: var(--brand); background: var(--brand-soft); }
+  .warns { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .warns p { margin: 0; padding: 8px 12px; border-radius: 8px; background: #FFF4E0; color: #6B4A12; font-size: 13px; }
+  .price-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .price-row input { width: 70px !important; min-height: 36px !important; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .btn-danger { background: #fff; color: var(--sale); border: 1px solid var(--sale); }
+  .btn-danger:hover { background: var(--sale); color: #fff; filter: none; }
+  .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+  .list-edit { display: flex; flex-direction: column; gap: 12px; }
+  .list-edit .tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 12px; }
+  .colors-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .color-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; }
+  .color-row input[type=color] { width: 32px; height: 32px; border: 0; background: none; padding: 0; }
+  .color-row button { border: 0; background: transparent; color: var(--sale); font-size: 18px; width: 32px; height: 32px; }
+  .empty-editor { text-align: center; padding: 60px 20px; color: var(--muted); }
+  h2.sec { font-family: var(--serif); font-size: 22px; margin: 0 0 14px; }
+  .cat-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .cat-imgs .item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; font-weight: 600; }
+  .cat-imgs .ph { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; font-size: 11px; }
+  .img-pick { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .img-pick .ph { width: 200px; height: 120px; border-radius: 10px; overflow: hidden; }
+  .history { font-size: 13px; color: var(--muted); }
+  .of-step { font-size: 14px; color: var(--body); }
+  .of-step b { color: var(--brand-ink); }
+  .of-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 8px; padding: 2px; }
+  .of-pick label { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; cursor: pointer; background: #fff; }
+  .of-pick label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .of-pick input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+  .of-pick .ph { width: 40px; height: 48px; flex: none; border-radius: 6px; overflow: hidden; font-size: 8px; }
+  .of-pick small { display: block; color: var(--muted); }
+  .of-apply { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .pct-input { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; overflow: hidden; }
+  .pct-input input { width: 90px; min-height: 44px; border: 0; padding: 0 10px; font-size: 16px; font-weight: 600; text-align: right; }
+  .pct-input span { padding: 0 12px 0 4px; font-size: 14px; color: var(--muted); }
+  .pct-input.sm input { width: 56px; min-height: 36px; font-size: 14px; }
+  .of-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto auto auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .of-row .ph { width: 48px; height: 58px; border-radius: 6px; overflow: hidden; font-size: 8px; }
+  .of-row .orig { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .of-row .final { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; background: #fff; }
+  .of-row .final span { padding: 0 4px 0 10px; font-size: 13px; color: var(--muted); }
+  .of-row .final input { width: 90px; min-height: 40px; border: 0; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--brand); }
+  .of-row .pct-input input { min-height: 40px; width: 60px; }
+  @media (max-width: 760px) { .of-row { grid-template-columns: 48px minmax(0, 1fr); } .of-row > :nth-child(n+3) { grid-column: 2; } }
+  /* passo a passo */
+  .guide { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .guide li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; }
+  .guide li .n { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--sand); color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .guide li small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
+  .guide li .btn { margin-top: 8px; }
+  .guide li .btn[hidden] { display: none; }
+  .guide li.now { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 2px rgba(181,80,107,.18); }
+  .guide li.now .n { background: var(--brand); color: #fff; }
+  .guide li.done { opacity: .7; }
+  .guide li.done .n { background: #2F7D4F; color: #fff; font-size: 0; }
+  .guide li.done .n::after { content: "✓"; font-size: 14px; }
+  #save.pulse { box-shadow: 0 0 0 3px #FFD7A8; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,215,168,.35); } }
+  @media (prefers-reduced-motion: reduce) { #save.pulse { animation: none; } }
+  /* editor em etapas */
+  .ed-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .move-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; padding: 10px 12px; background: var(--sand); border-radius: 12px; }
+  .move-lbl { font-size: 13px; font-weight: 700; color: var(--ink); margin-right: 4px; }
+  .move-cat button { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .move-cat button:hover { border-color: var(--brand); }
+  .move-cat button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .move-cat .soft { flex-basis: 100%; }
+  .move-cat.sub { background: #fff; border: 1px solid var(--line); margin-top: -8px; }
+  .move-cat.sub button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+  .move-cat button.link { border: 0; background: transparent; color: var(--brand-ink); text-decoration: underline; padding: 0 6px; }
+  .new-sub { display: inline-flex; margin-left: auto; border: 1px solid var(--line-2); border-radius: 999px; overflow: hidden; background: #fff; }
+  .new-sub input { border: 0; min-height: 36px; padding: 0 12px; font-size: 13px; width: 190px; outline: none; }
+  .new-sub button { border: 0 !important; border-radius: 0 !important; background: var(--brand) !important; color: #fff !important; }
+  .ed-title { font-family: var(--serif); font-size: 22px; font-weight: 600; }
+  .tag.ok { background: #DDF0E3; color: #1F5A35; }
+  .grp { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 18px; margin: 0 0 14px; }
+  .grp legend { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: 15px; font-weight: 700; color: var(--brand-ink); }
+  .grp legend .n { width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .soft { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  .howto { text-align: left; max-width: 420px; margin: 12px auto 0; padding-left: 20px; line-height: 1.9; color: var(--body); font-size: 14px; }
+  /* escolher o tipo ao criar */
+  .chooser-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .chooser-grid button { text-align: left; border: 1px solid var(--line-2); background: #fff; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; color: var(--ink); min-height: 110px; }
+  .chooser-grid button:hover, .chooser-grid button:focus-visible { border-color: var(--brand); background: var(--brand-soft); }
+  .chooser-grid b { font-size: 15px; }
+  .chooser-grid small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .chooser-grid .mini { margin-top: auto; font-size: 12px; color: var(--brand-ink); font-weight: 600; }
+  /* sugestões de tamanho e cor */
+  .sugg { background: var(--brand-soft); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sugg-head { font-size: 14px; color: var(--brand-ink); display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+  .sugg-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sugg-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); width: 72px; }
+  .sugg .sz, .sugg .sc { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+  .sugg .sz.round { width: 36px; padding: 0; justify-content: center; }
+  .sugg .sz[aria-pressed="true"], .sugg .sc[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .sugg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .promo-list { display: flex; flex-direction: column; gap: 12px; }
+  .promo-item { border-color: var(--line-2); background: var(--bg); }
+  .promo-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 15px; }
+  .promo-item-head .tools { margin-left: auto; display: flex; gap: 6px; }
+  /* segurar e arrastar */
+  body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none !important; }
+  .drag { touch-action: none; cursor: grab; user-select: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 6px 4px; border-radius: 6px; flex: none; }
+  .drag:hover { color: var(--brand); background: var(--brand-soft); }
+  .drag:active { cursor: grabbing; }
+  .sort-item { position: relative; padding-left: 46px; }
+  .sort-item > .drag { position: absolute; left: 10px; top: 16px; }
+  .prod-row .drag { font-size: 16px; padding: 4px 2px; }
+  .dragging { opacity: .45; }
+  .drop-before { box-shadow: 0 -3px 0 0 var(--brand); }
+  .drop-after { box-shadow: 0 3px 0 0 var(--brand); }
+  .welcome { margin: 24px 0 0; font-family: var(--serif); font-size: 34px; font-weight: 600; color: var(--brand-ink); }
+  /* cores do site */
+  .tema-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .tema-layout { grid-template-columns: 1fr; } }
+  .tema-layout .box + .box { margin-top: 16px; }
+  .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tema-card { border: 1px solid var(--line-2); background: #fff; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); text-align: left; }
+  .tema-card:hover { border-color: var(--brand); }
+  .tema-card[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); }
+  .tema-cores { display: flex; height: 28px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+  .tema-cores span { flex: 1; }
+  .tema-cores span:first-child { flex: 2; }
+  .tema-campos { display: flex; flex-direction: column; gap: 10px; }
+  .tema-campo { display: grid; grid-template-columns: 52px 1fr 100px; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+  .tema-campo input[type=color] { width: 52px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .tema-campo small { display: block; color: var(--muted); font-size: 12.5px; }
+  .tema-hex { min-height: 40px; border: 1px solid var(--line-2); border-radius: 8px; padding: 0 8px; font-family: monospace; font-size: 14px; text-transform: uppercase; }
+  .tema-previa-box { position: sticky; top: 80px; }
+  .tema-previa { border: 1px solid #E5DADD; border-radius: 12px; overflow: hidden; background: var(--bg); color: var(--ink); font-size: 12px; font-family: var(--sans); }
+  .pv-top { background: var(--brand); color: var(--cream); text-align: center; padding: 5px; font-size: 11px; }
+  .pv-head { background: #fff; display: flex; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+  .pv-head b { font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .pv-search { flex: 1; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px; color: var(--muted); background: var(--bg); }
+  .pv-bag { background: var(--sand); border-radius: 999px; padding: 5px 10px; }
+  .pv-nav { background: #fff; display: flex; gap: 12px; justify-content: center; padding: 7px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--line); }
+  .pv-nav .on { color: var(--brand); border-bottom: 2px solid var(--brand); }
+  .pv-hero { background: repeating-linear-gradient(45deg, var(--brand-soft), var(--brand-soft) 10px, var(--soft-2) 10px, var(--soft-2) 20px); text-align: center; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .pv-hero small { color: var(--brand-ink); letter-spacing: 2px; font-size: 9px; }
+  .pv-hero strong { font-family: var(--serif); font-size: 18px; }
+  .pv-btn { background: var(--brand); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 11px; }
+  .pv-btn.sm { display: block; text-align: center; margin-top: 6px; }
+  .pv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .pv-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 0 0 8px; position: relative; overflow: hidden; }
+  .pv-card p, .pv-card s, .pv-card b { margin: 0 8px; display: block; }
+  .pv-card p { margin-top: 6px; font-size: 11px; }
+  .pv-card s { color: var(--muted); font-size: 10px; }
+  .pv-card b { color: var(--brand); font-size: 13px; }
+  .pv-card .pv-btn { margin: 6px 8px 0; }
+  .pv-img { height: 70px; background: repeating-linear-gradient(45deg, var(--sand), var(--sand) 8px, var(--sand-2) 8px, var(--sand-2) 16px); }
+  .pv-badge { position: absolute; top: 6px; left: 6px; background: var(--sale); color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 9px; font-weight: 600; }
+  .pv-badge.novo { background: var(--brand); }
+  .pv-foot { background: var(--dark); color: var(--footer-text); padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .pv-foot b { font-family: var(--serif); color: var(--cream); font-size: 15px; }
+  kbd { font-family: inherit; font-size: 12px; border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; background: #fff; }
+</style>
+</head>
+<body>
+<header class="adm-top">
+  <div class="container">
+    <div><b>FB Modas</b><small>Administração</small></div>
+    <div class="adm-actions">
+      <span class="status" id="status">Nada alterado</span>
+      <button type="button" class="btn btn-outline btn-sm" id="undo" disabled title="Desfazer a última alteração">↶ Desfazer</button>
+      <button type="button" class="btn btn-outline btn-sm" id="connect">Conectar pasta do site</button>
+      <button type="button" class="btn btn-sm" id="save" title="Atalho: Ctrl + S">Salvar alterações</button>
+      <a href="index.html" target="_blank" class="btn btn-outline btn-sm">Ver site</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <h1 class="welcome">Bem-vindo!</h1>
+  <div class="tabs-bar" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="produtos">Produtos</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="ofertas">Ofertas</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="inicio">Página inicial</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="banners">Banners</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="categorias">Categorias</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="faq">Perguntas</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="cores">Cores dos produtos</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tema">Cores do site</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="loja">Dados da loja</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="backup">Cópias de segurança</button>
+  </div>
+
+  <ol class="guide" id="guide" aria-label="Passo a passo">
+    <li data-step="1"><span class="n">1</span><div><b>Conecte a pasta do site</b><small>Escolha a pasta <b>fb modas</b> e clique em “Permitir”.</small><button type="button" class="btn btn-sm" id="guide-connect">Conectar agora</button></div></li>
+    <li data-step="2"><span class="n">2</span><div><b>Faça as mudanças</b><small>Errou? Clique em <b>↶ Desfazer</b> lá em cima.</small></div></li>
+    <li data-step="3"><span class="n">3</span><div><b>Salve</b><small>Botão <b>Salvar alterações</b> ou <kbd>Ctrl</kbd> + <kbd>S</kbd>.</small></div></li>
+  </ol>
+
+  <!-- PRODUTOS -->
+  <section class="panel" data-panel="produtos">
+    <p class="help"><b>Aqui você cadastra e edita os produtos.</b> Clique em um produto da lista para editar, ou em <b>+ Novo produto</b>. Para mudar vários de uma vez (desconto, esgotado, categoria…), marque as caixinhas ao lado deles. Os números abaixo também são botões: clique para ver só aqueles produtos.</p>
+    <div class="stats" id="stats"></div>
+    <div class="prod-layout">
+      <div class="prod-list">
+        <button type="button" class="btn" id="new-prod">+ Novo produto</button>
+        <label for="filter" class="sr-only">Procurar produto</label>
+        <input type="search" id="filter" placeholder="Procurar por nome…">
+        <div class="list-filters">
+          <label for="f-catfilter" class="sr-only">Filtrar por categoria</label><select id="f-catfilter"></select>
+          <label for="f-sitfilter" class="sr-only">Filtrar por situação</label>
+          <select id="f-sitfilter">
+            <option value="">Todas as situações</option><option value="visivel">Aparecendo no site</option><option value="oculto">Ocultos</option>
+            <option value="esgotado">Esgotados</option><option value="semfoto">Sem foto</option><option value="oferta">Em Ofertas</option><option value="novo">Em Lançamentos</option><option value="desconto">Com desconto</option>
+          </select>
+        </div>
+        <label class="select-all"><input type="checkbox" id="sel-all"> Selecionar todos da lista (<span id="list-count">0</span>)</label>
+        <div class="bulk" id="bulk" hidden>
+          <strong><span id="sel-count">0</span> selecionado(s) — o que fazer com eles?</strong>
+          <div class="row">
+            <label for="bulk-action" class="sr-only">Ação</label>
+            <select id="bulk-action">
+              <option value="">Escolha uma ação…</option>
+              <option value="desconto">Dar desconto (%)</option>
+              <option value="semdesconto">Tirar desconto</option>
+              <option value="reajuste">Reajustar preço (%)</option>
+              <option value="categoria">Mudar categoria</option>
+              <option value="oferta">Colocar em Ofertas</option>
+              <option value="novo">Colocar em Lançamentos</option>
+              <option value="semdestaque">Tirar da página inicial</option>
+              <option value="esgotado">Marcar como esgotado</option>
+              <option value="disponivel">Marcar como disponível</option>
+              <option value="ocultar">Ocultar do site</option>
+              <option value="mostrar">Mostrar no site</option>
+              <option value="excluir">Excluir</option>
+            </select>
+            <label for="bulk-value" class="sr-only">Valor</label>
+            <input id="bulk-value" hidden>
+            <select id="bulk-cat" hidden></select>
+          </div>
+          <div class="row"><button type="button" class="btn btn-sm" id="bulk-apply" style="flex:1">Aplicar</button><button type="button" class="btn btn-outline btn-sm" id="bulk-clear" style="background:transparent;color:#fff;border-color:#8B6A75">Desmarcar</button></div>
+        </div>
+        <div class="prod-items" id="prod-items"></div>
+      </div>
+      <div class="editor box" id="editor"></div>
+    </div>
+  </section>
+
+  <!-- OFERTAS -->
+  <section class="panel" data-panel="ofertas" hidden>
+    <p class="help">Os produtos daqui aparecem na seção <b>Ofertas</b> da página inicial e na página de ofertas, com o preço antigo riscado e a etiqueta de desconto. Mude a porcentagem <b>ou</b> o preço final: um calcula o outro.</p>
+    <div class="box" id="of-add-box">
+      <h2 class="sec">Adicionar produtos à oferta</h2>
+      <div class="of-step"><b>1.</b> Selecione os produtos</div>
+      <div class="list-filters" style="margin:8px 0">
+        <label for="of-search" class="sr-only">Procurar produto</label><input type="search" id="of-search" placeholder="Procurar por nome…" style="flex:2;min-height:44px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px">
+        <label for="of-cat" class="sr-only">Categoria</label><select id="of-cat" style="flex:1;min-height:44px;border:1px solid var(--line-2);border-radius:10px;padding:0 10px"></select>
+      </div>
+      <label class="select-all"><input type="checkbox" id="of-all"> Selecionar todos da lista</label>
+      <div class="of-pick" id="of-pick"></div>
+      <div class="of-step" style="margin-top:14px"><b>2.</b> Coloque a porcentagem de desconto</div>
+      <div class="of-apply">
+        <label for="of-pct" class="sr-only">Porcentagem de desconto</label>
+        <div class="pct-input"><input type="text" inputmode="decimal" id="of-pct" placeholder="Ex.: 20"><span>% off</span></div>
+        <button type="button" class="btn" id="of-go">Colocar em oferta (<span id="of-n">0</span>)</button>
+      </div>
+      <p class="hint" id="of-preview"></p>
+    </div>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 class="sec" style="margin:0">Produtos em oferta (<span id="of-count">0</span>)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="pct-input sm"><label for="of-all-pct" class="sr-only">Mudar a porcentagem de todos</label><input type="text" inputmode="decimal" id="of-all-pct" placeholder="%"><span>%</span></div>
+          <button type="button" class="btn btn-outline btn-sm" id="of-all-apply">Mudar % de todos</button>
+          <button type="button" class="btn btn-danger btn-sm" id="of-end">Encerrar todas</button>
+        </div>
+      </div>
+      <div id="of-list"></div>
+    </div>
+  </section>
+
+  <!-- PÁGINA INICIAL -->
+  <section class="panel" data-panel="inicio" hidden>
+    <p class="help">Os textos e imagens da <b>página inicial</b>, na ordem em que aparecem no site. Os banners grandes do topo ficam na aba <b>Banners</b>.</p>
+    <div class="box"><h2 class="sec">Faixa rosa do topo</h2>
+      <div class="form"><div class="f full"><label for="h-faixa">Texto da faixa</label><input type="text" id="h-faixa" data-h="faixaTopo"><p class="hint">Deixe vazio para usar o texto automático (frete grátis e parcelas).</p></div></div></div>
+    <div class="box"><h2 class="sec">Títulos das seções</h2>
+      <div class="form">
+        <div class="f"><label for="h-t-ofertas">Título das ofertas</label><input type="text" id="h-t-ofertas" data-t="ofertas" placeholder="Ofertas"></div>
+        <div class="f"><label for="h-t-novidades">Título dos lançamentos</label><input type="text" id="h-t-novidades" data-t="novidades" placeholder="Lançamentos"></div>
+        <div class="f"><label for="h-t-faq">Título das perguntas</label><input type="text" id="h-t-faq" data-t="faq" placeholder="Perguntas frequentes"></div>
+        <div class="f"><label for="h-t-sobre">Título do texto sobre a loja</label><input type="text" id="h-t-sobre" data-t="sobre" placeholder="Enxoval completo para sua casa"></div>
+      </div><p class="hint">Os produtos que aparecem em Ofertas e Lançamentos são escolhidos em cada produto. Se nenhum produto estiver marcado, a seção some sozinha.</p></div>
+    <div class="box"><h2 class="sec">Blocos de coleção</h2>
+      <p class="hint" style="margin:-6px 0 12px">Faixas grandes com imagem e botão, para divulgar uma coleção ou categoria. Adicione quantas quiser e escolha onde cada uma aparece.</p>
+      <div id="promo-box" class="promo-list"></div>
+      <button type="button" class="btn" id="add-promo" style="margin-top:12px">+ Adicionar mais um bloco</button></div>
+    <div class="box"><h2 class="sec">Vantagens (os quadradinhos)</h2><div class="list-edit" id="perks"></div><button type="button" class="btn btn-outline btn-sm" id="add-perk" style="margin-top:12px">+ Nova vantagem</button></div>
+    <div class="box"><h2 class="sec">Fotos das categorias (as bolinhas)</h2><div class="cat-imgs" id="cat-imgs"></div></div>
+  </section>
+
+  <section class="panel" data-panel="banners" hidden><p class="help">Os banners grandes do topo da página inicial. Com mais de um, eles trocam sozinhos a cada 6 segundos.</p><div class="list-edit" id="banners"></div><button type="button" class="btn btn-outline" id="add-banner" style="margin-top:16px">+ Novo banner</button></section>
+  <section class="panel" data-panel="categorias" hidden>
+    <p class="help">Cada categoria aparece no menu do topo. Escreva as subcategorias separadas por vírgula. Elas viram o “Tipo” de cada produto. Se você renomear uma categoria, os produtos dela são atualizados junto.</p>
+    <div class="list-edit" id="cats"></div><button type="button" class="btn btn-outline" id="add-cat" style="margin-top:16px">+ Nova categoria</button>
+  </section>
+  <section class="panel" data-panel="faq" hidden><p class="help">As perguntas e respostas da seção <b>Perguntas frequentes</b> da página inicial (o link “Dúvidas frequentes” do topo leva até elas). Use as setas ↑ ↓ para mudar a ordem.</p><div class="list-edit" id="faq"></div><button type="button" class="btn btn-outline" id="add-faq" style="margin-top:16px">+ Nova pergunta</button></section>
+  <!-- CORES DO SITE -->
+  <section class="panel" data-panel="tema" hidden>
+    <p class="help"><b>Mude a cor do site inteiro.</b> Escolha um tema pronto ou as suas cores. Os tons mais claros e mais escuros (fundos dos quadros, linhas, botões) são calculados sozinhos. Veja a prévia ao lado e clique em <b>Salvar alterações</b>.</p>
+    <div class="tema-layout">
+      <div>
+        <div class="box"><h2 class="sec">Temas prontos</h2><div class="temas" id="temas"></div></div>
+        <div class="box"><h2 class="sec">Ou escolha as suas cores</h2><div class="tema-campos" id="tema-campos"></div>
+          <p class="hint" id="tema-aviso"></p>
+          <button type="button" class="btn btn-outline btn-sm" id="tema-reset" style="margin-top:10px">Voltar às cores originais</button></div>
+      </div>
+      <div class="box tema-previa-box"><h2 class="sec">Prévia</h2><div class="tema-previa" id="tema-previa"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="cores" hidden>
+    <p class="help">As cores que você pode marcar nos produtos. Aparecem como bolinhas na página do produto. Clique na bolinha para mudar o tom.</p>
+    <div class="colors-grid" id="colors"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><label for="new-color" class="sr-only">Nome da nova cor</label><input id="new-color" placeholder="Nome da cor (ex.: Lilás)" style="min-height:44px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px"><button type="button" class="btn btn-outline" id="add-color">+ Adicionar cor</button></div>
+  </section>
+  <section class="panel" data-panel="loja" hidden>
+    <p class="help">O logotipo e as informações que aparecem no topo, no rodapé e na mensagem do pedido. <b>Atenção ao WhatsApp:</b> é para esse número que os pedidos chegam.</p>
+    <div class="box"><h2 class="sec">Logotipo</h2><div id="logo-box"></div></div>
+    <div class="box"><h2 class="sec">Informações</h2><div class="form" id="loja-form"></div></div>
+  </section>
+  <section class="panel" data-panel="backup" hidden>
+    <div class="box"><h2 class="sec">Cópia automática</h2>
+      <p class="help" style="margin:0">Toda vez que você clica em <b>Salvar alterações</b> com a pasta conectada, a versão anterior é guardada na pasta <b>backups</b>, com data e hora no nome. Se algo der errado, use “Restaurar” abaixo e escolha um desses arquivos.</p></div>
+    <div class="box"><h2 class="sec">Baixar uma cópia</h2><p class="hint" style="margin:0 0 12px">Baixa um arquivo com todos os produtos, textos e configurações, do jeito que estão agora na tela. Guarde num pendrive ou no Google Drive.</p><button type="button" class="btn btn-outline" id="bk-download">Baixar cópia de segurança</button></div>
+    <div class="box"><h2 class="sec">Restaurar uma cópia</h2><p class="hint" style="margin:0 0 12px">Escolha um arquivo <b>produtos.js</b> ou um da pasta <b>backups</b>. Tudo na tela é trocado pelo conteúdo dele. Depois confira e clique em Salvar.</p>
+      <input type="file" id="bk-file" accept=".js,text/javascript" class="sr-only"><label for="bk-file" class="btn btn-outline" style="display:inline-flex">Escolher arquivo para restaurar</label></div>
+  </section>
+</main>
+
+<script src="js/produtos.js"></script>
+<script>window.FB_NAO_APLICAR_TEMA = true; /* o admin mantém as próprias cores */</script>
+<script src="js/tema.js"></script>
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  let L, P, C, catList;
+  let dir = null, dirty = false, current = null;
+  const selected = new Set();
+  const previews = {}; // caminho da foto -> endereço temporário para mostrar antes de salvar
+
+  /* ---------- carregar dados ---------- */
+  function normalize() {
+    P.forEach((p) => {
+      p.fotos = (p.fotos && p.fotos.length ? p.fotos : [p.imagem]).filter(Boolean);
+      p.imagem = p.fotos[0] || "";
+      p.cores = p.cores || []; p.tamanhos = p.tamanhos || [];
+    });
+    L.titulos = L.titulos || {}; L.catImagens = L.catImagens || {};
+    L.banners = L.banners || []; L.faq = L.faq || []; L.menu = L.menu || {};
+    // antes havia um bloco só (L.promo); agora é uma lista (L.promos)
+    if (!L.promos) L.promos = [Object.assign({ lugar: "ofertas" }, L.promo || { mostrar: true, kicker: "Coleção verão", titulo: "Banho, praia e piscina", texto: "Toalhas macias e felpudas para os dias de sol.", botao: "Ver coleção", link: "categoria.html?c=Banho", imagem: "" })];
+    delete L.promo;
+    if (!L.vantagens) L.vantagens = [{ t: "Frete grátis", d: "Acima de R$ " + money(L.freteGratisAcima) }, { t: "Parcele sem juros", d: `Em até ${L.parcelasSemJuros}x no cartão` }, { t: "Troca fácil", d: "Primeira troca grátis" }, { t: "Pedido pelo WhatsApp", d: "Sem pagamento pelo site" }];
+    catList = Object.entries(L.menu).map(([nome, subs]) => ({ nome, antigo: nome, subs: subs.join(", ") }));
+  }
+  function load(loja, prods, cores) { L = clone(loja); P = clone(prods); C = clone(cores || {}); normalize(); }
+
+  /* ---------- desfazer ---------- */
+  const history = []; let snapTimer = null;
+  const stateStr = () => JSON.stringify({ L, P, C });
+  function snapshot() { const s = stateStr(); if (history[history.length - 1] !== s) { history.push(s); if (history.length > 60) history.shift(); } $("#undo").disabled = history.length < 2; }
+  // mostra no passo a passo em qual etapa a pessoa está
+  function updateGuide() {
+    const step = !dir ? 1 : dirty ? 3 : 2;
+    document.querySelectorAll("#guide li").forEach((li) => { const n = Number(li.dataset.step); li.className = n < step ? "done" : n === step ? "now" : ""; });
+    $("#guide-connect").hidden = !!dir;
+    $("#save").classList.toggle("pulse", dirty);
+  }
+  function markDirty() {
+    dirty = true; const s = $("#status"); s.textContent = "⚠ Alterações não salvas"; s.classList.add("dirty"); updateGuide();
+    clearTimeout(snapTimer); snapTimer = setTimeout(snapshot, 500);
+  }
+  $("#undo").addEventListener("click", () => {
+    clearTimeout(snapTimer); snapshot();
+    if (history.length < 2) return;
+    history.pop(); const prev = JSON.parse(history[history.length - 1]);
+    L = prev.L; P = prev.P; C = prev.C; catList = Object.entries(L.menu).map(([nome, subs]) => ({ nome, antigo: nome, subs: subs.join(", ") }));
+    if (current !== null && current >= P.length) current = null;
+    selected.clear(); renderAll(); markDirty(); clearTimeout(snapTimer);
+    $("#undo").disabled = history.length < 2; toast("Alteração desfeita.");
+  });
+  window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#save").click(); } });
+
+  /* ---------- utilidades ---------- */
+  const toast = (m) => { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => (t.hidden = true), 3200); };
+  const imgSrc = (path) => previews[path] || path;
+  const thumb = (path, label) => path ? `<img class="cover" src="${esc(imgSrc(path))}" alt="">` : esc(label);
+  const num = (v) => { const n = parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isNaN(n) ? 0 : Math.round(n * 100) / 100; };
+  function money(n) { return (n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "item";
+  const off = (p) => (p.precoAntigo > p.preco ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0);
+  const cats = () => Object.keys(L.menu);
+
+  /* ---------- abas ---------- */
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+  }));
+
+  /* ---------- fotos ---------- */
+  async function pickPhoto(file, baseName, max = 1200) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.82));
+    return writeImage(blob, `${slug(baseName)}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`);
+  }
+  async function writeImage(blob, name) {
+    if (dir) {
+      const img = await dir.getDirectoryHandle("img", { create: true });
+      const w = await (await img.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close();
+      const path = "img/" + name; previews[path] = URL.createObjectURL(blob); return path;
+    }
+    return await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  }
+  async function saveRaw(file, baseName) {
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return writeImage(file, `${slug(baseName)}-${Date.now().toString(36)}.${ext}`);
+  }
+  const needDirHint = () => dir ? "" : `<p class="hint" style="color:var(--sale)">Conecte a pasta do site antes de adicionar fotos, para elas irem para a pasta img.</p>`;
+
+  /* ---------- PRODUTOS: números do topo ---------- */
+  function drawStats() {
+    const s = { total: P.length, vis: P.filter((p) => !p.oculto).length, oc: P.filter((p) => p.oculto).length, esg: P.filter((p) => p.esgotado).length, sf: P.filter((p) => !p.fotos.length).length, of: P.filter((p) => p.destaque === "oferta").length };
+    $("#stats").innerHTML = [
+      ["", s.total, "produtos no total"], ["visivel", s.vis, "aparecendo no site"], ["oculto", s.oc, "ocultos"],
+      ["esgotado", s.esg, "esgotados"], ["semfoto", s.sf, "sem foto", s.sf > 0], ["oferta", s.of, "em Ofertas"]
+    ].map(([f, n, t, warn]) => `<button type="button" data-stat="${f}" class="${warn ? "warn" : ""}"><b>${n}</b><span>${t}</span></button>`).join("");
+  }
+  $("#stats").addEventListener("click", (e) => { const b = e.target.closest("[data-stat]"); if (!b) return; $("#f-sitfilter").value = b.dataset.stat; $("#f-catfilter").value = ""; drawList(); });
+
+  /* ---------- PRODUTOS: lista ---------- */
+  function drawCatFilter() {
+    const v = $("#f-catfilter").value;
+    $("#f-catfilter").innerHTML = `<option value="">Todas as categorias</option>` + cats().concat(P.some((p) => !L.menu[p.categoria]) ? ["Outros"] : []).map((c) => `<option ${c === v ? "selected" : ""}>${esc(c)}</option>`).join("");
+  }
+  function visibleIdx() {
+    const q = $("#filter").value.trim().toLowerCase(), c = $("#f-catfilter").value, s = $("#f-sitfilter").value;
+    return P.map((p, i) => i).filter((i) => {
+      const p = P[i];
+      if (q && !(p.nome + " " + p.tipo).toLowerCase().includes(q)) return false;
+      if (c && (c === "Outros" ? L.menu[p.categoria] : p.categoria !== c)) return false;
+      return !s || (s === "visivel" && !p.oculto) || (s === "oculto" && p.oculto) || (s === "esgotado" && p.esgotado) || (s === "semfoto" && !p.fotos.length)
+        || (s === "oferta" && p.destaque === "oferta") || (s === "novo" && p.destaque === "novo") || (s === "desconto" && off(p) > 0);
+    });
+  }
+  function drawList() {
+    const idx = visibleIdx();
+    $("#list-count").textContent = idx.length;
+    $("#sel-all").checked = idx.length > 0 && idx.every((i) => selected.has(P[i]));
+    $("#prod-items").innerHTML = idx.map((i) => { const p = P[i]; return `
+      <div class="prod-row" data-idx="${i}">${HANDLE}<input type="checkbox" data-sel="${i}" aria-label="Selecionar ${esc(p.nome)}" ${selected.has(p) ? "checked" : ""}>
+      <button type="button" class="prod-item" data-pick="${i}" aria-current="${current === i}">
+        <span class="ph">${thumb(p.fotos[0], "Sem foto")}</span>
+        <span style="min-width:0"><b style="font-weight:500">${esc(p.nome)}</b>
+          <small>${esc(p.categoria)} · R$ ${money(p.preco)}${off(p) ? ` <span class="tag">${off(p)}% off</span>` : ""}${p.destaque === "oferta" ? `<span class="tag">Oferta</span>` : p.destaque === "novo" ? `<span class="tag">Novo</span>` : ""}${p.esgotado ? `<span class="tag red">Esgotado</span>` : ""}${p.oculto ? `<span class="tag gray">Oculto</span>` : ""}</small></span>
+      </button></div>`; }).join("") || `<p class="note">Nenhum produto encontrado.</p>`;
+    drawBulk(); drawStats();
+  }
+  ["#filter", "#f-catfilter", "#f-sitfilter"].forEach((s) => $(s).addEventListener("input", drawList));
+  $("#prod-items").addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (b) { current = Number(b.dataset.pick); drawList(); drawEditor(); } });
+  // arrastar na lista muda a ordem em que os produtos aparecem no site
+  sortable($("#prod-items"), ".prod-row", (from, to) => {
+    const cur = P[current]; moveItem(P, from, to); current = cur ? P.indexOf(cur) : null;
+    markDirty(); drawList();
+  });
+  $("#prod-items").addEventListener("change", (e) => { const c = e.target.dataset.sel; if (c === undefined) return; const p = P[Number(c)]; e.target.checked ? selected.add(p) : selected.delete(p); drawList(); });
+  $("#sel-all").addEventListener("change", (e) => { visibleIdx().forEach((i) => (e.target.checked ? selected.add(P[i]) : selected.delete(P[i]))); drawList(); });
+  /* ---------- MODELOS: tamanhos e cores prontos para cada tipo de produto ---------- */
+  const MODELOS = [
+    { id: "lingerie", nome: "Lingerie e moda íntima", ex: "Calcinha, sutiã, conjunto, body, camisola",
+      palavras: ["calcinha", "sutia", "conjunto", "body", "camisola", "baby doll", "babydoll", "short doll", "lingerie", "langerie", "cueca", "espartilho", "corselet", "cinta", "tanga", "fio dental", "bojo", "renda"],
+      cat: ["lingerie", "langerie", "moda intima", "intima"],
+      tamanhos: ["P", "M", "G", "GG"], extras: ["PP", "XG", "40", "42", "44", "46", "48"],
+      cores: [["Preto", "#1E1E1E"], ["Branco", "#FFFFFF"], ["Nude", "#E3C1A8"], ["Rosa", "#F2C4CF"], ["Vermelho", "#B3202A"], ["Vinho", "#6B1E2E"], ["Off-white", "#EFE8DA"]],
+      composicao: "Ex.: 90% poliamida, 10% elastano", cuidados: "Lavar à mão com sabão neutro. Não usar alvejante. Secar à sombra." },
+    { id: "roupa", nome: "Pijamas e roupas", ex: "Pijama, robe, roupão, camisa, short",
+      palavras: ["pijama", "robe", "roupao", "kimono", "camisa", "camiseta", "blusa", "short", "calca", "vestido", "saia", "macacao", "legging"],
+      cat: ["pijama", "pijamas", "roupa", "roupas", "moda"],
+      tamanhos: ["P", "M", "G", "GG"], extras: ["PP", "XG", "Único", "2", "4", "6", "8", "10"],
+      cores: [["Preto", "#1E1E1E"], ["Branco", "#FFFFFF"], ["Rosa", "#F2C4CF"], ["Azul", "#5B7A99"], ["Cinza", "#9A9690"], ["Vinho", "#6B1E2E"]],
+      composicao: "Ex.: 100% algodão", cuidados: "Lavar com cores semelhantes. Não usar alvejante." },
+    { id: "cama", nome: "Cama", ex: "Lençol, jogo de cama, edredom, colcha, manta",
+      palavras: ["lencol", "jogo de cama", "edredom", "edredon", "colcha", "cobre leito", "cobreleito", "manta", "cobertor", "protetor de colchao", "saia de cama", "capa de edredom", "duvet", "kit cama"],
+      cat: ["cama"],
+      tamanhos: ["Solteiro", "Casal", "Queen", "King"], extras: ["Solteiro King", "Super King", "Berço", "Mini cama"],
+      cores: [["Branco", "#FFFFFF"], ["Off-white", "#EFE8DA"], ["Cinza", "#9A9690"], ["Azul", "#5B7A99"], ["Rosa", "#F2C4CF"], ["Areia", "#D9C7A8"], ["Verde", "#7E9A86"]],
+      composicao: "Ex.: 100% algodão, 200 fios\nLençol de baixo: [medidas]\nLençol de cima: [medidas]", cuidados: "Lavar em água fria. Não usar alvejante. Passar em temperatura média." },
+    { id: "travesseiro", nome: "Travesseiros e fronhas", ex: "Travesseiro, fronha, almofada",
+      palavras: ["travesseiro", "fronha", "almofada", "capa de almofada", "porta travesseiro"],
+      cat: ["cama", "decoracao"],
+      tamanhos: ["50x70"], extras: ["50x90", "45x45", "40x40", "60x60"],
+      cores: [["Branco", "#FFFFFF"], ["Off-white", "#EFE8DA"], ["Cinza", "#9A9690"], ["Rosa", "#F2C4CF"], ["Areia", "#D9C7A8"]],
+      composicao: "Ex.: Tecido 100% algodão, enchimento de fibra siliconada", cuidados: "Lavar à mão ou na máquina em ciclo delicado." },
+    { id: "banho", nome: "Banho (toalhas e roupões)", ex: "Toalha de banho, de rosto, jogo de toalhas",
+      palavras: ["toalha de banho", "toalha de rosto", "toalha banhao", "banhao", "jogo de toalha", "jogo de banho", "toalha", "toalhas", "kit lavabo", "lavabo", "toalha de praia", "toalha de piscina"],
+      cat: ["banho"],
+      tamanhos: ["Rosto", "Banho", "Banhão"], extras: ["Jogo 5 peças", "Jogo 2 peças", "Lavabo", "Praia"],
+      cores: [["Branco", "#FFFFFF"], ["Areia", "#D9C7A8"], ["Cinza", "#9A9690"], ["Azul", "#5B7A99"], ["Rosa", "#F2C4CF"], ["Verde", "#7E9A86"]],
+      composicao: "Ex.: 100% algodão, 450 g/m²", cuidados: "Lavar antes do primeiro uso. Não usar amaciante em excesso." },
+    { id: "passadeira", nome: "Passadeiras e tapetes", ex: "Passadeira de cozinha, tapete de banheiro, piso",
+      palavras: ["passadeira", "tapete", "piso", "capacho", "tapete de banheiro", "tapete de cozinha"],
+      cat: ["banho", "decoracao", "cozinha", "mesa"],
+      tamanhos: ["40x60", "50x80", "40x120", "50x150"], extras: ["60x180", "45x70", "Kit 3 peças", "Kit 2 peças"],
+      cores: [["Bege", "#CDB89A"], ["Cinza", "#9A9690"], ["Marrom", "#6B4A3A"], ["Preto", "#1E1E1E"], ["Areia", "#D9C7A8"], ["Verde", "#7E9A86"], ["Vinho", "#6B1E2E"]],
+      composicao: "Ex.: Superfície em poliéster, base antiderrapante", cuidados: "Lavar à mão ou na máquina em ciclo delicado. Secar à sombra." },
+    { id: "mesa", nome: "Mesa e cozinha", ex: "Toalha de mesa, caminho de mesa, jogo americano, pano de prato",
+      palavras: ["toalha de mesa", "caminho de mesa", "jogo americano", "americano", "guardanapo", "pano de prato", "pano de copa", "avental", "luva de forno"],
+      cat: ["mesa", "cozinha"],
+      tamanhos: ["4 lugares", "6 lugares", "8 lugares"], extras: ["10 lugares", "Redonda", "Quadrada", "Kit 4", "Kit 6", "Único"],
+      cores: [["Branco", "#FFFFFF"], ["Off-white", "#EFE8DA"], ["Areia", "#D9C7A8"], ["Verde", "#7E9A86"], ["Vermelho", "#B3202A"]],
+      composicao: "Ex.: 100% algodão", cuidados: "Lavar em água fria. Passar em temperatura média." }
+  ];
+  const normTxt = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ");
+  // descobre o tipo pelo nome: a palavra mais comprida que bater ganha ("toalha de mesa" vence "toalha")
+  function modeloPeloNome(nome) {
+    const n = " " + normTxt(nome) + " "; let best = null, len = 0;
+    for (const m of MODELOS) for (const w of m.palavras) if (n.includes(" " + w) && w.length > len) { best = m; len = w.length; }
+    return best;
+  }
+  const escolhido = new WeakMap(); // produto -> modelo escolhido ao criar
+  const modeloDo = (p) => modeloPeloNome(p.nome) || escolhido.get(p) || null;
+  // acha a categoria do menu que combina com o tipo (ex.: "Peças Intimas" combina com lingerie)
+  const catDoModelo = (m) => { for (const k of m.cat) { const c = cats().find((x) => normTxt(x).includes(k)); if (c) return c; } return null; };
+  const garantirCor = ([nome, hex]) => { if (!C[nome]) C[nome] = hex; return nome; };
+
+  function drawSugg() {
+    const box = $("#sugg"), p = P[current]; if (!box || !p) return;
+    const m = modeloDo(p);
+    if (!m) { box.innerHTML = `<p class="hint" style="margin:0">Dica: escreva o tipo de peça no nome (ex.: “calcinha”, “lençol”, “toalha”, “passadeira”) e aparecem aqui os tamanhos e cores mais usados.</p>`; return; }
+    const sizes = m.tamanhos.concat(m.extras);
+    const cat = catDoModelo(m);
+    box.innerHTML = `<div class="sugg-head"><b>Sugestões para ${esc(m.nome)}</b><span class="soft">— toque para marcar ou desmarcar</span></div>
+      <div class="sugg-row"><span class="sugg-lbl">Tamanhos</span>${sizes.map((s) => `<button type="button" class="sz ${s.length <= 3 ? "round" : ""}" data-sz="${esc(s)}" aria-pressed="${p.tamanhos.includes(s)}">${esc(s)}</button>`).join("")}</div>
+      <div class="sugg-row"><span class="sugg-lbl">Cores</span>${m.cores.map(([n, hex]) => `<button type="button" class="sc" data-sc="${esc(n)}" data-hex="${esc(hex)}" aria-pressed="${p.cores.includes(n)}"><span class="dot" style="background:${esc(C[n] || hex)}"></span>${esc(n)}</button>`).join("")}</div>
+      <div class="sugg-actions">
+        <button type="button" class="btn btn-sm" id="sugg-all">Trocar pelos tamanhos e cores principais de ${esc(m.nome)}</button>
+        ${cat && p.categoria !== cat ? `<button type="button" class="btn btn-outline btn-sm" id="sugg-cat" data-cat="${esc(cat)}">Mudar categoria para ${esc(cat)}</button>` : ""}
+        ${!p.composicao && !p.cuidados ? `<button type="button" class="btn btn-outline btn-sm" id="sugg-txt">Preencher composição e cuidados de exemplo</button>` : ""}
+      </div>`;
+  }
+  // aplica um modelo num produto (usado ao criar e no botão "Usar os principais")
+  function aplicarModelo(p, m) { // troca os tamanhos e cores pelos principais do tipo
+    p.tamanhos = m.tamanhos.slice();
+    p.cores = m.cores.slice(0, 4).map(garantirCor);
+  }
+
+  // + Novo produto: primeiro pergunta o tipo
+  $("#new-prod").addEventListener("click", () => {
+    current = null; drawList();
+    $("#editor").innerHTML = `<div class="chooser"><h2 class="sec" style="margin:0 0 4px">Que tipo de produto é?</h2>
+      <p class="hint" style="margin:0 0 16px">Escolha e o admin já coloca os tamanhos e cores mais usados. Depois você ajusta do jeito que quiser.</p>
+      <div class="chooser-grid">${MODELOS.map((m) => `<button type="button" data-modelo="${m.id}"><b>${esc(m.nome)}</b><small>${esc(m.ex)}</small><span class="mini">${esc(m.tamanhos.join(" · "))}</span></button>`).join("")}
+        <button type="button" data-modelo=""><b>Outro tipo</b><small>Começar em branco, sem sugestões</small></button></div></div>`;
+  });
+  $("#editor").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-modelo]"); if (!b) return;
+    const m = MODELOS.find((x) => x.id === b.dataset.modelo) || null;
+    const cf = $("#f-catfilter").value;
+    const c = (m && catDoModelo(m)) || (cf && cf !== "Outros" ? cf : cats()[0] || "Cama");
+    const p = { id: "", nome: "", categoria: c, tipo: "", preco: 0, precoAntigo: 0, destaque: "", cores: [], tamanhos: [], fotos: [], imagem: "", descricao: "", composicao: "", cuidados: "", esgotado: false, oculto: false };
+    if (m) { aplicarModelo(p, m); escolhido.set(p, m); }
+    P.unshift(p); current = 0; $("#filter").value = ""; $("#f-sitfilter").value = "";
+    markDirty(); drawList(); drawEditor(); drawColors(); $("#f-nome").focus();
+    toast(m ? `Pronto! Tamanhos e cores de ${m.nome} já marcados. Agora escreva o nome.` : "Produto criado. Escreva o nome.");
+  });
+
+  /* ---------- PRODUTOS: ações em vários ---------- */
+  function drawBulk() {
+    for (const p of [...selected]) if (!P.includes(p)) selected.delete(p);
+    $("#bulk").hidden = !selected.size; $("#sel-count").textContent = selected.size;
+  }
+  $("#bulk-action").addEventListener("change", () => {
+    const a = $("#bulk-action").value, v = $("#bulk-value");
+    v.hidden = !["desconto", "reajuste"].includes(a);
+    v.placeholder = a === "desconto" ? "Ex.: 20 (para 20% off)" : "Ex.: 10 (sobe 10%) ou -10 (desce 10%)";
+    $("#bulk-cat").hidden = a !== "categoria";
+    $("#bulk-cat").innerHTML = cats().map((c) => `<option>${esc(c)}</option>`).join("");
+  });
+  $("#bulk-clear").addEventListener("click", () => { selected.clear(); drawList(); });
+  $("#bulk-apply").addEventListener("click", () => {
+    const a = $("#bulk-action").value, list = [...selected], v = num($("#bulk-value").value);
+    if (!a) return toast("Escolha uma ação.");
+    if (a === "desconto" && !(v > 0 && v < 100)) return toast("Digite um desconto entre 1 e 99.");
+    if (a === "reajuste" && (!v || v <= -100)) return toast("Digite a porcentagem do reajuste.");
+    if (a === "excluir" && !confirm(`Excluir ${list.length} produto(s)? Você ainda pode desfazer antes de salvar.`)) return;
+    const r2 = (n) => Math.round(n * 100) / 100;
+    list.forEach((p) => {
+      if (a === "desconto") { const base = p.precoAntigo > p.preco ? p.precoAntigo : p.preco; p.precoAntigo = base; p.preco = r2(base * (1 - v / 100)); }
+      if (a === "semdesconto" && p.precoAntigo > p.preco) { p.preco = p.precoAntigo; p.precoAntigo = 0; }
+      if (a === "reajuste") { p.preco = r2(p.preco * (1 + v / 100)); if (p.precoAntigo) p.precoAntigo = r2(p.precoAntigo * (1 + v / 100)); }
+      if (a === "categoria") p.categoria = $("#bulk-cat").value;
+      if (a === "oferta" || a === "novo") p.destaque = a;
+      if (a === "semdestaque") p.destaque = "";
+      if (a === "esgotado") p.esgotado = true;
+      if (a === "disponivel") p.esgotado = false;
+      if (a === "ocultar") p.oculto = true;
+      if (a === "mostrar") p.oculto = false;
+    });
+    if (a === "excluir") { const cur = P[current]; P = P.filter((p) => !selected.has(p)); current = cur && P.includes(cur) ? P.indexOf(cur) : null; selected.clear(); }
+    markDirty(); drawCatFilter(); drawList(); drawEditor();
+    toast(`Pronto! Ação aplicada em ${list.length} produto(s).`);
+  });
+
+  /* ---------- PRODUTOS: editor ---------- */
+  function drawEditor() {
+    const p = P[current], ed = $("#editor");
+    if (!p) { ed.innerHTML = `<div class="empty-editor"><p style="font-size:17px;color:var(--ink);margin:0 0 6px"><b>O que você quer fazer?</b></p>
+      <ul class="howto"><li><b>Cadastrar um produto novo:</b> clique em <b>+ Novo produto</b>, à esquerda.</li><li><b>Editar um produto:</b> clique nele na lista.</li><li><b>Mudar vários de uma vez:</b> marque as caixinhas ao lado deles.</li><li><b>Colocar em promoção:</b> use a aba <b>Ofertas</b>.</li></ul></div>`; return; }
+    const catOpts = cats().concat(L.menu[p.categoria] ? [] : [p.categoria]);
+    const tipos = (L.menu[p.categoria] || []).filter((t) => t !== "Lançamentos");
+    const warns = [];
+    if (!p.nome.trim()) warns.push("Falta escrever o nome do produto.");
+    if (!p.fotos.length) warns.push("Este produto está sem foto.");
+    if (!p.preco) warns.push("O preço está zerado.");
+    if (!p.tipo) warns.push("Falta escolher o tipo (ele é usado nos filtros do site).");
+    if (p.oculto) warns.push("Este produto está oculto: não aparece no site.");
+    ed.innerHTML = `
+      ${warns.length ? `<div class="warns">${warns.map((w) => `<p>⚠ ${w}</p>`).join("")}</div>` : ""}
+      <div class="ed-head"><span class="ed-title">${esc(p.nome || "Novo produto")}</span>${p.oculto ? `<span class="tag gray">Oculto</span>` : p.esgotado ? `<span class="tag red">Esgotado</span>` : `<span class="tag ok">Aparecendo no site</span>`}</div>
+      <div class="move-cat" role="group" aria-label="Categoria do produto">
+        <span class="move-lbl">Está na categoria:</span>
+        ${catOpts.map((c) => `<button type="button" data-movecat="${esc(c)}" aria-pressed="${c === p.categoria}">${c === p.categoria ? "✓ " : ""}${esc(c)}</button>`).join("")}
+        <span class="soft">Toque em outra para mudar o produto de lugar.</span>
+      </div>
+      <div class="move-cat sub" role="group" aria-label="Subcategoria do produto">
+        <span class="move-lbl">Subcategoria:</span>
+        ${tipos.map((t) => `<button type="button" data-movesub="${esc(t)}" aria-pressed="${t === p.tipo}">${t === p.tipo ? "✓ " : ""}${esc(t)}</button>`).join("")}
+        ${p.tipo && !tipos.includes(p.tipo) ? `<button type="button" aria-pressed="true" data-movesub="${esc(p.tipo)}">✓ ${esc(p.tipo)}</button><button type="button" class="link" data-addsub="${esc(p.tipo)}">+ Pôr “${esc(p.tipo)}” na lista de ${esc(p.categoria)}</button>` : ""}
+        ${p.tipo ? `<button type="button" class="link" data-movesub="">Sem subcategoria</button>` : ""}
+        ${!tipos.length && !p.tipo ? `<span class="soft" style="flex-basis:auto">${esc(p.categoria)} ainda não tem subcategorias.</span>` : ""}
+        <span class="new-sub"><label for="new-sub" class="sr-only">Nova subcategoria</label><input id="new-sub" placeholder="Nova subcategoria (ex.: Sutiã)"><button type="button" id="add-sub">Criar e usar</button></span>
+      </div>
+
+      <fieldset class="grp"><legend><span class="n">1</span>Nome e fotos</legend><div class="form">
+        <div class="f full"><label for="f-nome">Nome do produto</label><input type="text" id="f-nome" data-k="nome" value="${esc(p.nome)}" placeholder="Ex.: Conjunto Renda Rosé — Sutiã e Calcinha"><p class="hint">Escreva como a cliente procuraria: tipo de peça, modelo e cor.</p></div>
+        <div class="f full"><span class="lbl">Fotos <span class="soft">— a primeira é a que aparece na loja. Use ★ para escolher outra.</span></span>
+          <div class="gallery-edit">
+            ${p.fotos.map((f, i) => `<div class="g-item"><div class="ph">${thumb(f)}${i === 0 ? `<span class="main-tag">Principal</span>` : ""}</div>
+              <div class="g-tools"><button type="button" data-fl="${i}" aria-label="Mover foto para a esquerda" ${i === 0 ? "disabled" : ""}>←</button>${i ? `<button type="button" data-fmain="${i}" title="Tornar principal" aria-label="Tornar foto principal">★</button>` : ""}<button type="button" data-fr="${i}" aria-label="Mover foto para a direita" ${i === p.fotos.length - 1 ? "disabled" : ""}>→</button><button type="button" class="rm" data-frm="${i}" aria-label="Tirar foto">✕</button></div></div>`).join("")}
+            <label class="g-add" for="f-fotos">＋<span>Adicionar fotos</span><small style="font-weight:400;color:var(--muted)">pode escolher várias</small></label>
+            <input type="file" id="f-fotos" accept="image/*" multiple class="sr-only">
+          </div>${needDirHint()}</div>
+      </div></fieldset>
+
+      <fieldset class="grp"><legend><span class="n">2</span>Preço</legend><div class="form">
+        <div class="f"><label for="f-preco">Preço de venda (R$)</label><input type="text" inputmode="decimal" id="f-preco" data-k="preco" data-num value="${money(p.preco)}" placeholder="Ex.: 89,90"><p class="hint">O valor que a cliente paga.</p></div>
+        <div class="f"><label for="f-antigo">Preço antigo “De” (R$) <span class="soft">— opcional</span></label><input type="text" inputmode="decimal" id="f-antigo" data-k="precoAntigo" data-num value="${p.precoAntigo ? money(p.precoAntigo) : ""}" placeholder="Só se estiver em promoção">
+          <p class="hint" id="off-hint">${off(p) ? `Desconto mostrado no site: <b>${off(p)}% off</b>` : "Vazio = sem promoção."}</p></div>
+        <div class="f full"><div class="price-row"><b style="color:var(--ink)">Atalho de promoção:</b> <label for="f-quick" class="sr-only">Porcentagem de desconto</label><input type="text" inputmode="numeric" id="f-quick" placeholder="%"> <button type="button" class="btn btn-outline btn-sm" id="quick-apply">Dar esse desconto</button>${off(p) ? `<button type="button" class="btn btn-outline btn-sm" id="quick-remove">Tirar desconto</button>` : ""}<span>— calcula o preço novo sozinho.</span></div></div>
+      </div></fieldset>
+
+      <fieldset class="grp"><legend><span class="n">3</span>Onde aparece no site</legend><div class="form">
+        <div class="f"><label for="f-cat">Categoria <span class="soft">(menu do topo)</span></label><select id="f-cat" data-k="categoria">${catOpts.map((c) => `<option ${c === p.categoria ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="f"><label for="f-tipo">Tipo <span class="soft">(subcategoria)</span></label><input type="text" id="f-tipo" data-k="tipo" list="tipos" value="${esc(p.tipo)}" placeholder="Ex.: ${esc(tipos[0] || "Sutiã")}"><datalist id="tipos">${tipos.map((t) => `<option value="${esc(t)}">`).join("")}</datalist><p class="hint">Clique para ver a lista ou escreva um novo. É usado no filtro “Tipo”.</p></div>
+        <div class="f"><label for="f-dest">Destacar na página inicial?</label><select id="f-dest" data-k="destaque">
+          <option value="" ${!p.destaque ? "selected" : ""}>Não</option><option value="oferta" ${p.destaque === "oferta" ? "selected" : ""}>Sim, em Ofertas</option><option value="novo" ${p.destaque === "novo" ? "selected" : ""}>Sim, em Lançamentos</option></select></div>
+        <div class="f full"><span class="lbl">Situação</span><div class="switches">
+          <label class="switch"><input type="checkbox" data-flag="esgotado" ${p.esgotado ? "checked" : ""}> Esgotado <span class="soft">— mostra “Avise-me”</span></label>
+          <label class="switch"><input type="checkbox" data-flag="oculto" ${p.oculto ? "checked" : ""}> Ocultar do site <span class="soft">— some, mas fica guardado</span></label></div></div>
+      </div></fieldset>
+
+      <fieldset class="grp"><legend><span class="n">4</span>Opções que a cliente escolhe</legend><div class="form">
+        <div class="f full"><div class="sugg" id="sugg"></div></div>
+        <div class="f full"><label for="f-tam">Tamanhos</label><input type="text" id="f-tam" data-k="tamanhos" data-list value="${esc(p.tamanhos.join(", "))}" placeholder="Ex.: P, M, G, GG"><p class="hint">Separe por vírgula. Deixe vazio se for tamanho único.</p></div>
+        <div class="f full"><span class="lbl">Cores <span class="soft">— marque as que você tem</span></span><div class="chips">${Object.keys(C).map((c) => `<label><input type="checkbox" data-cor="${esc(c)}" ${p.cores.includes(c) ? "checked" : ""}><span class="dot" style="background:${esc(C[c])}"></span>${esc(c)}</label>`).join("")}</div><p class="hint">Falta alguma cor? Crie na aba <b>Cores</b>.</p></div>
+      </div></fieldset>
+
+      <fieldset class="grp"><legend><span class="n">5</span>Textos da página do produto <span class="soft">— opcional</span></legend><div class="form">
+        <div class="f full"><label for="f-desc">Descrição</label><textarea id="f-desc" data-k="descricao" placeholder="Ex.: Conjunto em renda delicada, com bojo leve e alças reguláveis. Confortável para o dia a dia.">${esc(p.descricao || "")}</textarea></div>
+        <div class="f"><label for="f-comp">Composição e medidas</label><textarea id="f-comp" data-k="composicao" placeholder="Ex.: 90% poliamida, 10% elastano">${esc(p.composicao || "")}</textarea></div>
+        <div class="f"><label for="f-cuid">Cuidados</label><textarea id="f-cuid" data-k="cuidados" placeholder="Ex.: Lavar à mão, não usar alvejante, secar à sombra">${esc(p.cuidados || "")}</textarea></div>
+      </div></fieldset>
+      <div class="row-btns">
+        <button type="button" class="btn btn-outline btn-sm" data-move="-1">↑ Subir</button>
+        <button type="button" class="btn btn-outline btn-sm" data-move="1">↓ Descer</button>
+        <button type="button" class="btn btn-outline btn-sm" id="dup">Duplicar</button>
+        ${p.id && !p.oculto ? `<a class="btn btn-outline btn-sm" href="produto.html?id=${encodeURIComponent(p.id)}" target="_blank">Ver no site</a>` : ""}
+        <button type="button" class="btn btn-danger btn-sm" id="del" style="margin-left:auto">Excluir produto</button>
+      </div>`;
+    drawSugg();
+  }
+
+  const ed = $("#editor");
+  ed.addEventListener("input", (e) => {
+    const t = e.target, p = P[current]; if (!p) return;
+    if (t.dataset.k) {
+      if (t.dataset.list !== undefined) p[t.dataset.k] = t.value.split(",").map((s) => s.trim()).filter(Boolean);
+      else if (t.dataset.num !== undefined) p[t.dataset.k] = num(t.value);
+      else p[t.dataset.k] = t.value;
+      if (t.dataset.num !== undefined) $("#off-hint").innerHTML = off(p) ? `Desconto mostrado no site: <b>${off(p)}% off</b>` : "Vazio = sem promoção.";
+      markDirty(); if (["nome", "preco", "precoAntigo"].includes(t.dataset.k)) drawList();
+      if (t.dataset.k === "nome") { $(".ed-title").textContent = t.value || "Novo produto"; drawSugg(); }
+      if (t.dataset.k === "tamanhos") drawSugg();
+    }
+    if (t.dataset.cor !== undefined) { p.cores = Object.keys(C).filter((c) => ed.querySelector(`[data-cor="${CSS.escape(c)}"]`)?.checked); markDirty(); drawSugg(); }
+  });
+  ed.addEventListener("keydown", (e) => { if (e.target.id === "new-sub" && e.key === "Enter") { e.preventDefault(); $("#add-sub").click(); } });
+  // cliques nas sugestões de tamanho e cor
+  ed.addEventListener("click", (e) => {
+    const p = P[current]; if (!p) return;
+    const sz = e.target.closest("[data-sz]"), sc = e.target.closest("[data-sc]");
+    if (sz) {
+      const s = sz.dataset.sz; p.tamanhos = p.tamanhos.includes(s) ? p.tamanhos.filter((x) => x !== s) : p.tamanhos.concat(s);
+      $("#f-tam").value = p.tamanhos.join(", "); markDirty(); drawSugg();
+    }
+    if (sc) {
+      const n = garantirCor([sc.dataset.sc, sc.dataset.hex]);
+      p.cores = p.cores.includes(n) ? p.cores.filter((x) => x !== n) : p.cores.concat(n);
+      markDirty(); drawEditor(); drawColors();
+    }
+    if (e.target.closest("#sugg-all")) { const m = modeloDo(p); if (m) { aplicarModelo(p, m); markDirty(); drawEditor(); drawColors(); toast("Tamanhos e cores principais marcados."); } }
+    if (e.target.closest("#sugg-cat")) { p.categoria = e.target.closest("#sugg-cat").dataset.cat; markDirty(); drawList(); drawEditor(); }
+    // subcategoria
+    const ms = e.target.closest("[data-movesub]");
+    if (ms) { p.tipo = ms.dataset.movesub; markDirty(); drawEditor(); toast(p.tipo ? `Subcategoria: ${p.tipo}` : "Produto sem subcategoria."); }
+    const addSub = (nome) => {
+      nome = nome.trim(); if (!nome) return false;
+      const lista = L.menu[p.categoria]; if (!lista) { toast("Primeiro coloque o produto em uma categoria do menu."); return false; }
+      if (!lista.some((s) => normTxt(s) === normTxt(nome))) {
+        lista.push(nome);
+        const item = catList.find((c) => c.nome.trim() === p.categoria); if (item) item.subs = lista.join(", ");
+        drawCats();
+      } else nome = lista.find((s) => normTxt(s) === normTxt(nome));
+      p.tipo = nome; markDirty(); drawEditor(); toast(`“${nome}” agora é subcategoria de ${p.categoria}.`); return true;
+    };
+    const as = e.target.closest("[data-addsub]"); if (as) addSub(as.dataset.addsub);
+    if (e.target.closest("#add-sub")) { if (!addSub($("#new-sub").value)) $("#new-sub").focus(); }
+    const mc = e.target.closest("[data-movecat]");
+    if (mc && mc.dataset.movecat !== p.categoria) {
+      const de = p.categoria; p.categoria = mc.dataset.movecat;
+      markDirty(); drawCatFilter(); drawList(); drawEditor();
+      toast(`“${p.nome || "Produto"}” saiu de ${de} e agora está em ${p.categoria}.`);
+    }
+    if (e.target.closest("#sugg-txt")) { const m = modeloDo(p); if (m) { p.composicao = m.composicao; p.cuidados = m.cuidados; markDirty(); drawEditor(); toast("Textos de exemplo colocados. Ajuste para o seu produto."); } }
+  });
+  ed.addEventListener("change", async (e) => {
+    const t = e.target, p = P[current]; if (!p) return;
+    if (t.id === "f-cat" || t.id === "f-dest") { drawList(); drawEditor(); }
+    if (t.dataset.flag) { p[t.dataset.flag] = t.checked; markDirty(); drawList(); drawEditor(); }
+    if (t.id === "f-fotos" && t.files.length) {
+      const files = [...t.files]; toast(`Adicionando ${files.length} foto(s)…`);
+      for (const f of files) { try { p.fotos.push(await pickPhoto(f, p.nome)); } catch (err) { alert(`Não consegui abrir a foto "${f.name}". Use JPG ou PNG.`); } }
+      p.imagem = p.fotos[0] || ""; markDirty(); drawList(); drawEditor(); toast("Fotos adicionadas.");
+    }
+  });
+  ed.addEventListener("click", (e) => {
+    const p = P[current]; if (!p) return;
+    const fb = e.target.closest("[data-fl],[data-fr],[data-fmain],[data-frm]");
+    if (fb) {
+      const i = Number(fb.dataset.fl ?? fb.dataset.fr ?? fb.dataset.fmain ?? fb.dataset.frm), F = p.fotos;
+      if (fb.dataset.fl !== undefined && i > 0) [F[i - 1], F[i]] = [F[i], F[i - 1]];
+      if (fb.dataset.fr !== undefined && i < F.length - 1) [F[i + 1], F[i]] = [F[i], F[i + 1]];
+      if (fb.dataset.fmain !== undefined) F.unshift(F.splice(i, 1)[0]);
+      if (fb.dataset.frm !== undefined) F.splice(i, 1);
+      p.imagem = F[0] || ""; markDirty(); drawList(); drawEditor(); return;
+    }
+    if (e.target.closest("#quick-apply")) {
+      const v = num($("#f-quick").value); if (!(v > 0 && v < 100)) return toast("Digite um desconto entre 1 e 99.");
+      const base = p.precoAntigo > p.preco ? p.precoAntigo : p.preco; p.precoAntigo = base; p.preco = Math.round(base * (1 - v / 100) * 100) / 100;
+      markDirty(); drawList(); drawEditor(); toast(`Desconto de ${v}% aplicado.`); return;
+    }
+    if (e.target.closest("#quick-remove")) { p.preco = p.precoAntigo; p.precoAntigo = 0; markDirty(); drawList(); drawEditor(); return; }
+    const mv = e.target.closest("[data-move]");
+    if (mv) { const to = current + Number(mv.dataset.move); if (to < 0 || to >= P.length) return; [P[current], P[to]] = [P[to], P[current]]; current = to; markDirty(); drawList(); }
+    if (e.target.closest("#dup")) { const c = clone(p); c.id = ""; c.nome += " (cópia)"; P.splice(current + 1, 0, c); current++; markDirty(); drawList(); drawEditor(); toast("Produto duplicado."); }
+    if (e.target.closest("#del") && confirm(`Excluir "${p.nome}"? Você ainda pode desfazer antes de salvar.`)) { selected.delete(p); P.splice(current, 1); current = null; markDirty(); drawList(); drawEditor(); toast("Produto excluído."); }
+  });
+
+  /* ---------- OFERTAS ---------- */
+  const ofSel = new Set();
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const basePrice = (p) => (p.precoAntigo > p.preco ? p.precoAntigo : p.preco);
+  const inOffer = (p) => p.destaque === "oferta";
+  function putInOffer(p, pct) { const base = basePrice(p); p.precoAntigo = base; p.preco = r2(base * (1 - pct / 100)); p.destaque = "oferta"; }
+  function takeOut(p) { if (p.precoAntigo > p.preco) p.preco = p.precoAntigo; p.precoAntigo = 0; p.destaque = ""; }
+
+  function drawOfferPicker() {
+    const q = $("#of-search").value.trim().toLowerCase(), c = $("#of-cat").value;
+    const list = P.filter((p) => !inOffer(p) && (!q || p.nome.toLowerCase().includes(q)) && (!c || p.categoria === c));
+    for (const p of [...ofSel]) if (!P.includes(p) || inOffer(p)) ofSel.delete(p);
+    $("#of-all").checked = list.length > 0 && list.every((p) => ofSel.has(p));
+    $("#of-pick").innerHTML = list.map((p) => `<label><input type="checkbox" data-ofpick="${P.indexOf(p)}" ${ofSel.has(p) ? "checked" : ""}>
+      <span class="ph">${thumb(p.fotos[0], "Foto")}</span><span style="min-width:0">${esc(p.nome)}<small>${esc(p.categoria)} · R$ ${money(basePrice(p))}${p.oculto ? " · oculto" : ""}</small></span></label>`).join("")
+      || `<p class="note">${P.every(inOffer) ? "Todos os produtos já estão em oferta." : "Nenhum produto encontrado."}</p>`;
+    $("#of-n").textContent = ofSel.size; drawOfferPreview();
+  }
+  function drawOfferPreview() {
+    const pct = num($("#of-pct").value), first = [...ofSel][0];
+    $("#of-preview").innerHTML = first && pct > 0 && pct < 100
+      ? `Exemplo: <b>${esc(first.nome)}</b> vai de R$ ${money(basePrice(first))} para <b>R$ ${money(r2(basePrice(first) * (1 - pct / 100)))}</b>.` : "";
+  }
+  function drawOfertas() {
+    const v = $("#of-cat").value;
+    $("#of-cat").innerHTML = `<option value="">Todas as categorias</option>` + cats().map((c) => `<option ${c === v ? "selected" : ""}>${esc(c)}</option>`).join("");
+    drawOfferPicker();
+    const list = P.filter(inOffer);
+    $("#of-count").textContent = list.length;
+    $("#of-list").innerHTML = list.map((p) => { const i = P.indexOf(p); return `<div class="of-row">
+      <span class="ph">${thumb(p.fotos[0], "Foto")}</span>
+      <span><b style="font-weight:500">${esc(p.nome)}</b>${p.esgotado ? ` <span class="tag red">Esgotado</span>` : ""}${p.oculto ? ` <span class="tag gray">Oculto</span>` : ""}</span>
+      <span class="orig">De R$ ${money(basePrice(p))}</span>
+      <span class="pct-input sm"><label for="ofp-${i}" class="sr-only">Desconto de ${esc(p.nome)}</label><input type="text" inputmode="decimal" id="ofp-${i}" data-ofpct="${i}" value="${off(p)}"><span>% off</span></span>
+      <span class="final"><span>Por R$</span><label for="off-${i}" class="sr-only">Preço final de ${esc(p.nome)}</label><input type="text" inputmode="decimal" id="off-${i}" data-offinal="${i}" value="${money(p.preco)}"></span>
+      <button type="button" class="btn btn-outline btn-sm" data-ofrm="${i}">Tirar da oferta</button></div>`; }).join("")
+      || `<p class="note">Nenhum produto em oferta ainda. Use o quadro acima para adicionar.</p>`;
+  }
+  $("#of-search").addEventListener("input", drawOfferPicker);
+  $("#of-cat").addEventListener("change", drawOfferPicker);
+  $("#of-pct").addEventListener("input", drawOfferPreview);
+  $("#of-pick").addEventListener("change", (e) => { const i = e.target.dataset.ofpick; if (i === undefined) return; const p = P[Number(i)]; e.target.checked ? ofSel.add(p) : ofSel.delete(p); drawOfferPicker(); });
+  $("#of-all").addEventListener("change", (e) => {
+    const q = $("#of-search").value.trim().toLowerCase(), c = $("#of-cat").value;
+    P.filter((p) => !inOffer(p) && (!q || p.nome.toLowerCase().includes(q)) && (!c || p.categoria === c)).forEach((p) => (e.target.checked ? ofSel.add(p) : ofSel.delete(p)));
+    drawOfferPicker();
+  });
+  $("#of-go").addEventListener("click", () => {
+    const pct = num($("#of-pct").value);
+    if (!ofSel.size) return toast("Selecione pelo menos um produto (passo 1).");
+    if (!(pct > 0 && pct < 100)) { $("#of-pct").focus(); return toast("Coloque a porcentagem de desconto (passo 2), de 1 a 99."); }
+    const n = ofSel.size; ofSel.forEach((p) => putInOffer(p, pct)); ofSel.clear(); $("#of-pct").value = "";
+    markDirty(); drawOfertas(); drawList(); drawEditor(); toast(`${n} produto(s) em oferta com ${pct}% off.`);
+  });
+  $("#of-list").addEventListener("input", (e) => {
+    const t = e.target, ip = t.dataset.ofpct, iff = t.dataset.offinal;
+    if (ip !== undefined) { const p = P[Number(ip)], pct = num(t.value); if (!(pct >= 0 && pct < 100)) return; const base = basePrice(p); p.precoAntigo = base; p.preco = r2(base * (1 - pct / 100)); $(`#off-${ip}`).value = money(p.preco); markDirty(); }
+    if (iff !== undefined) { const p = P[Number(iff)], v = num(t.value), base = basePrice(p); if (!(v > 0)) return; p.precoAntigo = base; p.preco = v; $(`#ofp-${iff}`).value = v < base ? Math.round((1 - v / base) * 100) : 0; markDirty(); }
+  });
+  $("#of-list").addEventListener("change", () => { drawList(); }); // atualiza a lista de produtos quando sai do campo
+  $("#of-list").addEventListener("click", (e) => { const b = e.target.closest("[data-ofrm]"); if (!b) return; const p = P[Number(b.dataset.ofrm)]; takeOut(p); markDirty(); drawOfertas(); drawList(); drawEditor(); toast(`"${p.nome}" saiu da oferta e voltou ao preço normal.`); });
+  $("#of-all-apply").addEventListener("click", () => {
+    const pct = num($("#of-all-pct").value), list = P.filter(inOffer);
+    if (!list.length) return toast("Não há produtos em oferta.");
+    if (!(pct > 0 && pct < 100)) return toast("Coloque uma porcentagem de 1 a 99.");
+    list.forEach((p) => putInOffer(p, pct)); $("#of-all-pct").value = ""; markDirty(); drawOfertas(); drawList(); toast(`Todas as ofertas agora com ${pct}% off.`);
+  });
+  $("#of-end").addEventListener("click", () => {
+    const list = P.filter(inOffer); if (!list.length) return;
+    if (!confirm(`Encerrar as ${list.length} ofertas? Os produtos voltam ao preço normal. Você ainda pode desfazer antes de salvar.`)) return;
+    list.forEach(takeOut); markDirty(); drawOfertas(); drawList(); drawEditor(); toast("Ofertas encerradas.");
+  });
+  document.querySelector('[data-tab="ofertas"]').addEventListener("click", drawOfertas);
+
+  /* ---------- listas genéricas (banners, categorias, perguntas, vantagens) ---------- */
+  /* ---------- segurar e arrastar para mudar a ordem ----------
+     Cada item precisa de data-idx e de uma alça (.drag). onMove(de, para) recebe as posições. */
+  const HANDLE = `<span class="drag" title="Segure e arraste para mudar a ordem" aria-hidden="true">⠿</span>`;
+  const moveItem = (arr, from, to) => { arr.splice(to, 0, arr.splice(from, 1)[0]); };
+  // funciona com mouse, touchpad e dedo (eventos de ponteiro)
+  function sortable(container, itemSel, onMove) {
+    let from = null, over = null, after = false, dragEl = null, scrollTimer = null, lastY = 0;
+    const clear = () => container.querySelectorAll(".drop-before,.drop-after").forEach((x) => x.classList.remove("drop-before", "drop-after"));
+    const track = (x, y) => {
+      lastY = y;
+      const it = document.elementFromPoint(x, y)?.closest(itemSel);
+      if (!it || !container.contains(it)) return;
+      const r = it.getBoundingClientRect(); after = y > r.top + r.height / 2;
+      clear(); over = Number(it.dataset.idx); if (it !== dragEl) it.classList.add(after ? "drop-after" : "drop-before");
+    };
+    const autoScroll = () => { // rola a página/lista quando o dedo/mouse chega perto da borda
+      const edge = 60, sc = container.scrollHeight > container.clientHeight ? container : null, box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const top = Math.max(box.top, 0), bottom = Math.min(box.bottom, innerHeight);
+      const d = lastY < top + edge ? -14 : lastY > bottom - edge ? 14 : 0;
+      if (d) sc ? (sc.scrollTop += d) : scrollBy(0, d);
+    };
+    container.addEventListener("pointerdown", (e) => {
+      const h = e.target.closest(".drag"); const it = h && h.closest(itemSel); if (!it || e.button > 0) return;
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      from = Number(it.dataset.idx); over = from; dragEl = it; it.classList.add("dragging"); document.body.classList.add("is-dragging");
+      lastY = e.clientY; scrollTimer = setInterval(autoScroll, 30);
+    });
+    container.addEventListener("pointermove", (e) => { if (from !== null) track(e.clientX, e.clientY); });
+    const end = (cancel) => {
+      if (from === null) return;
+      clearInterval(scrollTimer); clear(); dragEl?.classList.remove("dragging"); document.body.classList.remove("is-dragging");
+      let to = over + (after ? 1 : 0); if (from < to) to--;
+      const de = from; from = null; dragEl = null;
+      if (!cancel && over !== null && to !== de) { onMove(de, to); toast("Ordem alterada."); }
+    };
+    container.addEventListener("pointerup", () => end(false));
+    container.addEventListener("pointercancel", () => end(true));
+  }
+
+  function listEditor(el, getItems, render, opts = {}) {
+    const draw = () => { const items = getItems(); el.innerHTML = items.map((it, i) => `<div class="box sort-item" data-idx="${i}">${HANDLE}<div class="form">${render(it, i)}</div>
+      <div class="tools"><button type="button" class="btn btn-outline btn-sm" data-up="${i}" aria-label="Subir">↑</button><button type="button" class="btn btn-outline btn-sm" data-down="${i}" aria-label="Descer">↓</button><button type="button" class="btn btn-danger btn-sm" data-rm="${i}">Excluir</button></div></div>`).join("") || `<p class="note">Nada aqui ainda.</p>`; };
+    el.addEventListener("input", (e) => { const t = e.target; if (t.dataset.i === undefined) return; const it = getItems()[Number(t.dataset.i)]; it[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; opts.onChange?.(); markDirty(); });
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-up],[data-down],[data-rm]"); if (!b) return;
+      const items = getItems(), i = Number(b.dataset.up ?? b.dataset.down ?? b.dataset.rm);
+      if (b.dataset.rm !== undefined) { if (!confirm("Excluir este item?")) return; items.splice(i, 1); }
+      else { const to = b.dataset.up !== undefined ? i - 1 : i + 1; if (to < 0 || to >= items.length) return; [items[i], items[to]] = [items[to], items[i]]; }
+      opts.onChange?.(); markDirty(); draw();
+    });
+    sortable(el, ".sort-item", (from, to) => { moveItem(getItems(), from, to); opts.onChange?.(); markDirty(); draw(); });
+    return draw;
+  }
+  const inp = (i, f, label, val, area) => `<div class="f ${area ? "full" : ""}"><label>${label}${area ? `<textarea data-i="${i}" data-f="${f}">${esc(val)}</textarea>` : `<input type="text" data-i="${i}" data-f="${f}" value="${esc(val)}">`}</label></div>`;
+  const imgField = (attr, i, path, label, w = 240, h = 120) => `<div class="f full"><span class="lbl">${label}</span><div class="img-pick"><div class="ph" style="width:${w}px;height:${h}px">${thumb(path, "Sem imagem")}</div>
+      <div><input type="file" accept="image/*" class="sr-only" id="${attr}-${i}" data-${attr}="${i}"><label for="${attr}-${i}" class="btn btn-outline btn-sm" style="display:inline-flex">Escolher imagem</label>
+      ${path ? `<button type="button" class="btn btn-outline btn-sm" data-${attr}-rm="${i}">Tirar imagem</button>` : ""}${needDirHint()}</div></div></div>`;
+
+  // banners
+  const drawBanners = listEditor($("#banners"), () => L.banners, (b, i) => `
+    ${inp(i, "kicker", "Frase pequena (em cima)", b.kicker)}${inp(i, "titulo", "Título", b.titulo)}${inp(i, "texto", "Texto", b.texto, true)}${imgField("bimg", i, b.imagem, "Imagem de fundo (opcional)")}`);
+  $("#banners").addEventListener("change", async (e) => { const i = e.target.dataset.bimg; if (i === undefined || !e.target.files[0]) return; L.banners[i].imagem = await pickPhoto(e.target.files[0], "banner", 1800); markDirty(); drawBanners(); });
+  $("#banners").addEventListener("click", (e) => { const b = e.target.closest("[data-bimg-rm]"); if (b) { L.banners[b.dataset.bimgRm].imagem = ""; markDirty(); drawBanners(); } });
+  $("#add-banner").addEventListener("click", () => { L.banners.push({ kicker: "", titulo: "Novo banner", texto: "", imagem: "" }); markDirty(); drawBanners(); });
+
+  // categorias: renomear uma categoria atualiza os produtos dela
+  function syncMenu() {
+    const m = {};
+    catList.forEach((c) => {
+      const nome = c.nome.trim(); if (!nome) return;
+      m[nome] = c.subs.split(",").map((s) => s.trim()).filter(Boolean);
+      if (c.antigo && c.antigo !== nome) {
+        P.forEach((p) => { if (p.categoria === c.antigo) p.categoria = nome; });
+        if (L.catImagens[c.antigo]) { L.catImagens[nome] = L.catImagens[c.antigo]; delete L.catImagens[c.antigo]; }
+        c.antigo = nome;
+      }
+    });
+    L.menu = m;
+  }
+  const drawCats = listEditor($("#cats"), () => catList, (c, i) => `${inp(i, "nome", "Nome da categoria", c.nome)}${inp(i, "subs", "Subcategorias (separadas por vírgula)", c.subs, true)}
+    <p class="hint full" style="grid-column:1/-1;margin:0">${P.filter((p) => p.categoria === c.antigo).length} produto(s) nesta categoria.</p>`, { onChange: syncMenu });
+  $("#add-cat").addEventListener("click", () => { catList.push({ nome: "Nova categoria", antigo: "Nova categoria", subs: "" }); syncMenu(); markDirty(); drawCats(); });
+
+  // perguntas
+  const drawFaq = listEditor($("#faq"), () => L.faq, (q, i) => `${inp(i, "p", "Pergunta", q.p, true)}${inp(i, "r", "Resposta", q.r, true)}`);
+  $("#add-faq").addEventListener("click", () => { L.faq.push({ p: "Nova pergunta", r: "" }); markDirty(); drawFaq(); });
+
+  // vantagens
+  const drawPerks = listEditor($("#perks"), () => L.vantagens, (v, i) => `${inp(i, "t", "Título", v.t)}${inp(i, "d", "Texto pequeno", v.d)}`);
+  $("#add-perk").addEventListener("click", () => { L.vantagens.push({ t: "Nova vantagem", d: "" }); markDirty(); drawPerks(); });
+
+  /* ---------- página inicial ---------- */
+  function drawHome() {
+    $("#h-faixa").value = L.faixaTopo || "";
+    document.querySelectorAll("[data-t]").forEach((i) => (i.value = L.titulos[i.dataset.t] || ""));
+    // links possíveis: cada categoria, cada subcategoria, ofertas e todos os produtos
+    const linkOpts = cats().flatMap((c) => [[`categoria.html?c=${encodeURIComponent(c)}`, c]].concat((L.menu[c] || []).filter((s) => s !== "Lançamentos").map((s) => [`categoria.html?c=${encodeURIComponent(c)}&sub=${encodeURIComponent(s)}`, `${c} › ${s}`])))
+      .concat([["categoria.html?filtro=oferta", "Página de ofertas"], ["categoria.html", "Todos os produtos"]]);
+    const LUGARES = [["topo", "Logo depois das categorias"], ["ofertas", "Depois das Ofertas"], ["novidades", "Depois dos Lançamentos"], ["faq", "Antes das Perguntas frequentes"]];
+    $("#promo-box").innerHTML = L.promos.map((pr, i) => `<div class="box promo-item" data-idx="${i}">
+      <div class="promo-item-head">${HANDLE}<b>Bloco ${i + 1}</b>${pr.titulo ? ` <span class="soft">— ${esc(pr.titulo)}</span>` : ""}
+        <span class="tools"><button type="button" class="btn btn-outline btn-sm" data-pup="${i}" aria-label="Subir bloco" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn btn-outline btn-sm" data-pdown="${i}" aria-label="Descer bloco" ${i === L.promos.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="btn btn-outline btn-sm" data-pdup="${i}">Duplicar</button><button type="button" class="btn btn-danger btn-sm" data-prm="${i}">Excluir</button></span></div>
+      <div class="form">
+      <div class="f"><label class="switch" style="display:inline-flex"><input type="checkbox" data-pi="${i}" data-pf="mostrar" ${pr.mostrar !== false ? "checked" : ""}> Mostrar no site</label></div>
+      <div class="f"><label for="pl-${i}">Onde aparece na página</label><select id="pl-${i}" data-pi="${i}" data-pf="lugar">${LUGARES.map(([v, t]) => `<option value="${v}" ${v === (pr.lugar || "ofertas") ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div class="f"><label for="pk-${i}">Frase pequena</label><input type="text" id="pk-${i}" data-pi="${i}" data-pf="kicker" value="${esc(pr.kicker)}" placeholder="Ex.: Coleção inverno"></div>
+      <div class="f"><label for="pt-${i}">Título</label><input type="text" id="pt-${i}" data-pi="${i}" data-pf="titulo" value="${esc(pr.titulo)}" placeholder="Ex.: Lingeries de renda"></div>
+      <div class="f full"><label for="px-${i}">Texto</label><input type="text" id="px-${i}" data-pi="${i}" data-pf="texto" value="${esc(pr.texto)}" placeholder="Ex.: Delicadas, confortáveis e cheias de charme."></div>
+      <div class="f"><label for="pb-${i}">Texto do botão</label><input type="text" id="pb-${i}" data-pi="${i}" data-pf="botao" value="${esc(pr.botao || "Ver coleção")}"></div>
+      <div class="f"><label for="pn-${i}">Ao clicar, levar para</label><select id="pn-${i}" data-pi="${i}" data-pf="link">${linkOpts.map(([v, t]) => `<option value="${esc(v)}" ${v === pr.link ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      ${imgField("primg", i, pr.imagem, "Imagem do bloco", 240, 150)}</div></div>`).join("")
+      || `<p class="note">Nenhum bloco. Clique em “+ Adicionar mais um bloco”.</p>`;
+    const ci = L.catImagens;
+    $("#cat-imgs").innerHTML = cats().map((c, i) => `<div class="item"><div class="ph">${thumb(ci[c], "Sem foto")}</div>${esc(c)}
+      <input type="file" accept="image/*" class="sr-only" id="ci-${i}" data-ci="${esc(c)}"><label for="ci-${i}" class="btn btn-outline btn-sm" style="display:inline-flex">${ci[c] ? "Trocar" : "Escolher"}</label>
+      ${ci[c] ? `<button type="button" class="btn btn-outline btn-sm" data-ci-rm="${esc(c)}">Tirar</button>` : ""}</div>`).join("") + (dir ? "" : `<div style="grid-column:1/-1">${needDirHint()}</div>`);
+  }
+  $("#h-faixa").addEventListener("input", (e) => { L.faixaTopo = e.target.value; markDirty(); });
+  document.querySelectorAll("[data-t]").forEach((i) => i.addEventListener("input", () => { L.titulos[i.dataset.t] = i.value.trim(); markDirty(); }));
+  $("#promo-box").addEventListener("input", (e) => { const t = e.target; if (t.dataset.pi === undefined || t.type === "file") return; L.promos[Number(t.dataset.pi)][t.dataset.pf] = t.type === "checkbox" ? t.checked : t.value; markDirty(); });
+  $("#promo-box").addEventListener("change", async (e) => {
+    const t = e.target;
+    if (t.dataset.primg !== undefined && t.files[0]) { L.promos[Number(t.dataset.primg)].imagem = await pickPhoto(t.files[0], "colecao", 1400); markDirty(); drawHome(); }
+  });
+  $("#promo-box").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-primg-rm],[data-pup],[data-pdown],[data-pdup],[data-prm]"); if (!b) return;
+    const A = L.promos, i = Number(b.dataset.primgRm ?? b.dataset.pup ?? b.dataset.pdown ?? b.dataset.pdup ?? b.dataset.prm);
+    if (b.dataset.primgRm !== undefined) A[i].imagem = "";
+    if (b.dataset.pup !== undefined && i > 0) [A[i - 1], A[i]] = [A[i], A[i - 1]];
+    if (b.dataset.pdown !== undefined && i < A.length - 1) [A[i + 1], A[i]] = [A[i], A[i + 1]];
+    if (b.dataset.pdup !== undefined) { A.splice(i + 1, 0, clone(A[i])); toast("Bloco duplicado."); }
+    if (b.dataset.prm !== undefined) { if (!confirm(`Excluir o bloco ${i + 1}?`)) return; A.splice(i, 1); toast("Bloco excluído."); }
+    markDirty(); drawHome();
+  });
+  sortable($("#promo-box"), ".promo-item", (from, to) => { moveItem(L.promos, from, to); markDirty(); drawHome(); });
+  $("#add-promo").addEventListener("click", () => {
+    L.promos.push({ mostrar: true, lugar: "novidades", kicker: "", titulo: "Novo bloco", texto: "", botao: "Ver coleção", link: "categoria.html", imagem: "" });
+    markDirty(); drawHome();
+    const items = document.querySelectorAll(".promo-item"); items[items.length - 1]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    toast("Bloco adicionado. Preencha os textos e escolha a imagem.");
+  });
+  $("#cat-imgs").addEventListener("change", async (e) => { const c = e.target.dataset.ci; if (!c || !e.target.files[0]) return; L.catImagens[c] = await pickPhoto(e.target.files[0], "categoria-" + c, 500); markDirty(); drawHome(); });
+  $("#cat-imgs").addEventListener("click", (e) => { const b = e.target.closest("[data-ci-rm]"); if (b) { delete L.catImagens[b.dataset.ciRm]; markDirty(); drawHome(); } });
+
+  /* ---------- CORES DO SITE (tema) ---------- */
+  const T = window.FBTema;
+  const CAMPOS_TEMA = [
+    ["principal", "Cor principal", "Botões, preços, faixa do topo, destaques"],
+    ["fundo", "Fundo do site", "A cor de trás das páginas (use um tom bem claro)"],
+    ["rodape", "Rodapé", "A faixa de baixo do site (use um tom escuro)"],
+    ["texto", "Textos", "Títulos e textos (use um tom escuro)"]
+  ];
+  const temaAtual = () => L.tema || T.TEMAS[0];
+  function drawTema() {
+    const t = temaAtual();
+    $("#temas").innerHTML = T.TEMAS.map((m, i) => {
+      const sel = CAMPOS_TEMA.every(([k]) => (t[k] || "").toUpperCase() === m[k].toUpperCase());
+      return `<button type="button" class="tema-card" data-tema="${i}" aria-pressed="${sel}">
+        <span class="tema-cores">${["principal", "fundo", "rodape", "texto"].map((k) => `<span style="background:${m[k]}"></span>`).join("")}</span>${esc(m.nome)}</button>`;
+    }).join("");
+    $("#tema-campos").innerHTML = CAMPOS_TEMA.map(([k, nome, dica]) => `<div class="tema-campo">
+      <input type="color" id="tc-${k}" data-tc="${k}" value="${esc(t[k])}" aria-label="${nome}">
+      <div><label for="th-${k}"><b>${nome}</b></label><small>${dica}</small></div>
+      <input type="text" id="th-${k}" data-th="${k}" value="${esc(t[k].toUpperCase())}" maxlength="7" class="tema-hex" aria-label="Código da ${nome}"></div>`).join("");
+    drawTemaPrevia();
+  }
+  function drawTemaPrevia() {
+    const t = temaAtual(), box = $("#tema-previa");
+    T.aplicarTema(t, box);
+    box.innerHTML = `<div class="pv-top">Frete grátis acima de R$ 299,00</div>
+      <div class="pv-head"><b>${esc(L.nome || "FB")}</b><span class="pv-search">O que você procura?</span><span class="pv-bag">Sacola (2)</span></div>
+      <div class="pv-nav"><span>Cama</span><span>Mesa</span><span class="on">Peças Intimas</span><span>Banho</span></div>
+      <div class="pv-hero"><small>COLEÇÃO NOVA</small><strong>Suas noites com mais conforto</strong><span class="pv-btn">Ver produtos</span></div>
+      <div class="pv-body"><div class="pv-card"><div class="pv-img"></div><span class="pv-badge">20% off</span><p>Conjunto Renda Rosé</p><s>De R$ 129,90</s><b>R$ 103,92</b><span class="pv-btn sm">Comprar</span></div>
+        <div class="pv-card"><div class="pv-img"></div><span class="pv-badge novo">Novo</span><p>Jogo de Lençol Queen</p><b>R$ 189,90</b><span class="pv-btn sm">Comprar</span></div></div>
+      <div class="pv-foot"><b>${esc(L.nome || "FB")}</b><span>Atendimento · WhatsApp</span></div>`;
+    // avisos de leitura
+    const av = [];
+    if (T.contraste(t.principal, "#FFFFFF") < 4.5) av.push("A cor principal está clara demais: o texto branco dos botões fica difícil de ler. Escolha um tom mais escuro.");
+    if (T.contraste(t.texto, t.fundo) < 4.5) av.push("Os textos estão parecidos demais com o fundo. Escureça os textos ou clareie o fundo.");
+    if (T.contraste(t.rodape, "#FFFFFF") < 4.5) av.push("O rodapé está claro demais para as letras claras dele. Escolha um tom mais escuro.");
+    $("#tema-aviso").innerHTML = av.map((a) => `⚠ ${a}`).join("<br>");
+    $("#tema-aviso").style.color = av.length ? "var(--sale)" : "";
+  }
+  function setTema(k, v) { L.tema = Object.assign({}, temaAtual(), { [k]: v }); delete L.tema.nome; markDirty(); }
+  $("#temas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tema]"); if (!b) return; const m = T.TEMAS[Number(b.dataset.tema)];
+    L.tema = { principal: m.principal, fundo: m.fundo, rodape: m.rodape, texto: m.texto };
+    markDirty(); drawTema(); toast(`Tema “${m.nome}” escolhido. Clique em Salvar alterações para aplicar no site.`);
+  });
+  $("#tema-campos").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.tc) { setTema(t.dataset.tc, t.value.toUpperCase()); $(`#th-${t.dataset.tc}`).value = t.value.toUpperCase(); drawTemaPrevia(); drawTemaCards(); }
+    if (t.dataset.th) { let v = t.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-f]{6}$/i.test(v)) { setTema(t.dataset.th, v.toUpperCase()); $(`#tc-${t.dataset.th}`).value = v; drawTemaPrevia(); drawTemaCards(); } }
+  });
+  function drawTemaCards() { const t = temaAtual(); document.querySelectorAll("[data-tema]").forEach((b) => { const m = T.TEMAS[Number(b.dataset.tema)]; b.setAttribute("aria-pressed", String(CAMPOS_TEMA.every(([k]) => (t[k] || "").toUpperCase() === m[k].toUpperCase()))); }); }
+  $("#tema-reset").addEventListener("click", () => { delete L.tema; markDirty(); drawTema(); toast("Cores originais de volta. Clique em Salvar alterações."); });
+
+  /* ---------- cores ---------- */
+  function drawColors() {
+    $("#colors").innerHTML = Object.entries(C).map(([n, hex]) => `<div class="color-row"><input type="color" value="${esc(hex)}" data-color="${esc(n)}" aria-label="Tom da cor ${esc(n)}">${esc(n)} <small style="color:var(--muted)">(${P.filter((p) => p.cores.includes(n)).length})</small><button type="button" data-color-rm="${esc(n)}" aria-label="Excluir cor ${esc(n)}">×</button></div>`).join("");
+  }
+  $("#colors").addEventListener("input", (e) => { const n = e.target.dataset.color; if (n) { C[n] = e.target.value.toUpperCase(); markDirty(); } });
+  $("#colors").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-color-rm]"); if (!b) return; const n = b.dataset.colorRm;
+    if (!confirm(`Excluir a cor ${n}? Ela sai também dos produtos que a usam.`)) return;
+    delete C[n]; P.forEach((p) => (p.cores = p.cores.filter((c) => c !== n))); markDirty(); drawColors(); drawEditor();
+  });
+  $("#add-color").addEventListener("click", () => { const n = $("#new-color").value.trim(); if (!n) return; C[n] = C[n] || "#CCCCCC"; $("#new-color").value = ""; markDirty(); drawColors(); drawEditor(); toast(`Cor ${n} criada. Clique na bolinha para escolher o tom.`); });
+
+  /* ---------- dados da loja e logotipo ---------- */
+  const lojaFields = [
+    ["nome", "Nome da loja"], ["subtitulo", "Frase embaixo do nome (quando não tem logotipo)"], ["slogan", "Slogan (rodapé)"],
+    ["whatsapp", "WhatsApp que recebe os pedidos", "Só números, com 55 + DDD. Ex.: 5514998613550"],
+    ["whatsappTexto", "WhatsApp como aparece no site", "Ex.: (14) 99861-3550"], ["telefone", "Telefone"], ["email", "E-mail"], ["horario", "Horário de atendimento"],
+    ["freteGratisAcima", "Frete grátis acima de (R$)", "", "num"], ["parcelasSemJuros", "Parcelas sem juros", "", "int"], ["descontoPix", "Desconto no Pix (%)", "", "int"],
+    ["instagram", "Instagram da loja", "Ex.: @fbmodas — aparece como ícone redondo no rodapé"],
+    ["facebook", "Facebook da loja", "Nome da página ou link. Vazio = não aparece"],
+    ["sobre", "Texto sobre a loja (página inicial)", "", "area", true]
+  ];
+  function drawLoja() {
+    $("#loja-form").innerHTML = lojaFields.map(([k, label, hint, type, full]) => `
+      <div class="f ${full || type === "area" ? "full" : ""}"><label for="l-${k}">${label}</label>
+        ${type === "area" ? `<textarea id="l-${k}" data-l="${k}">${esc(L[k])}</textarea>`
+          : `<input type="text" id="l-${k}" data-l="${k}" ${type ? `data-type="${type}" inputmode="decimal"` : ""} value="${esc(type === "num" ? money(L[k]) : L[k])}">`}
+        ${hint ? `<p class="hint">${hint}</p>` : ""}</div>`).join("");
+    $("#logo-box").innerHTML = `<div class="img-pick">
+      <div style="width:240px;height:110px;border:1px dashed var(--line-2);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;padding:10px">
+        ${L.logo ? `<img src="${esc(imgSrc(L.logo))}" alt="Logotipo atual" style="max-width:100%;max-height:100%;object-fit:contain">` : `<span class="note">Sem logotipo — o site mostra o nome escrito</span>`}</div>
+      <div><input type="file" id="logo-file" accept="image/png,image/svg+xml,image/webp,image/jpeg" class="sr-only">
+        <label for="logo-file" class="btn btn-outline" style="display:inline-flex;margin:0">${L.logo ? "Trocar logotipo" : "Escolher logotipo"}</label>
+        ${L.logo ? `<button type="button" class="btn btn-outline" id="logo-rm" style="margin-left:6px">Voltar a mostrar o nome</button>` : ""}
+        <p class="hint">Aparece no lugar do nome, no topo de todas as páginas. Prefira PNG com fundo transparente.</p>${needDirHint()}</div></div>`;
+  }
+  $("#loja-form").addEventListener("input", (e) => {
+    const t = e.target, k = t.dataset.l; if (!k) return;
+    L[k] = t.dataset.type === "num" ? num(t.value) : t.dataset.type === "int" ? Math.round(num(t.value)) : t.value;
+    if (k === "whatsapp") L[k] = t.value.replace(/\D/g, "");
+    markDirty();
+  });
+  $("#logo-box").addEventListener("change", async (e) => {
+    if (e.target.id !== "logo-file" || !e.target.files[0]) return; const f = e.target.files[0];
+    if (f.size > 2 * 1024 * 1024 && !confirm("Esse arquivo é grande (mais de 2 MB) e pode deixar o site lento. Usar mesmo assim?")) return;
+    L.logo = await saveRaw(f, "logo"); markDirty(); drawLoja(); toast("Logotipo trocado.");
+  });
+  $("#logo-box").addEventListener("click", (e) => { if (e.target.closest("#logo-rm")) { L.logo = ""; markDirty(); drawLoja(); } });
+
+  /* ---------- gerar o arquivo ---------- */
+  function buildFile() {
+    syncMenu();
+    const used = new Set();
+    P.forEach((p) => {
+      p.fotos = (p.fotos || []).filter(Boolean); p.imagem = p.fotos[0] || "";
+      let id = p.id || slug(p.nome), base = id, n = 2; // cada produto precisa de um código único (vai no endereço da página)
+      while (used.has(id)) id = `${base}-${n++}`;
+      p.id = id; used.add(id);
+    });
+    return `/*
+  FB MODAS — CONFIGURAÇÃO E PRODUTOS
+  Este arquivo é gerado pela página admin.html. Para mudar produtos, preços e textos,
+  abra o admin.html no navegador (é mais fácil e evita erros).
+  Última alteração: ${new Date().toLocaleString("pt-BR")}
+*/
+
+window.LOJA = ${JSON.stringify(L, null, 2)};
+
+window.PRODUTOS = ${JSON.stringify(P, null, 2)};
+
+window.CORES = ${JSON.stringify(C, null, 2)};
+`;
+  }
+  const download = (text, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" })); a.download = name; a.click(); };
+  const stamp = () => { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`; };
+
+  /* ---------- conectar e salvar ---------- */
+  $("#connect").addEventListener("click", connect);
+  $("#guide-connect").addEventListener("click", connect);
+  async function connect() {
+    if (!window.showDirectoryPicker) { alert("Este navegador não consegue salvar direto na pasta. Use o Google Chrome ou o Edge. Ou clique em Salvar para baixar o arquivo."); return false; }
+    try {
+      const h = await window.showDirectoryPicker({ id: "fbmodas", mode: "readwrite" });
+      const js = await h.getDirectoryHandle("js").catch(() => null);
+      if (!js || !(await js.getFileHandle("produtos.js").catch(() => null))) { alert('Essa não parece ser a pasta do site. Escolha a pasta "fb modas" (a que tem index.html e a pasta js).'); return false; }
+      dir = h; $("#connect").textContent = "Pasta conectada ✓"; toast("Pasta conectada. Agora é só editar e salvar."); updateGuide();
+      drawEditor(); drawHome(); drawLoja(); drawBanners();
+      return true;
+    } catch (e) { return false; }
+  }
+  $("#save").addEventListener("click", async () => {
+    const text = buildFile();
+    if (!dir && window.showDirectoryPicker && !(await connect())) return;
+    if (dir) {
+      try {
+        const js = await dir.getDirectoryHandle("js");
+        const fh = await js.getFileHandle("produtos.js", { create: true });
+        // guarda a versão anterior na pasta backups antes de gravar a nova
+        try {
+          const old = await (await fh.getFile()).text();
+          if (old.trim()) { const bk = await dir.getDirectoryHandle("backups", { create: true }); const bw = await (await bk.getFileHandle(`produtos_${stamp()}.js`, { create: true })).createWritable(); await bw.write(old); await bw.close(); }
+        } catch (err) { /* sem cópia, mas o salvamento continua */ }
+        const w = await fh.createWritable(); await w.write(text); await w.close();
+        dirty = false; $("#status").textContent = "✓ Salvo às " + new Date().toLocaleTimeString("pt-BR").slice(0, 5); $("#status").classList.remove("dirty"); updateGuide();
+        document.querySelectorAll("#guide li").forEach((li) => (li.className = "done"));
+        drawList(); toast("Tudo salvo! Para atualizar o site na internet, arraste a pasta no Netlify.");
+        return;
+      } catch (e) { alert("Não consegui salvar na pasta. Vou baixar o arquivo para você colocar na pasta js manualmente."); }
+    }
+    download(text, "produtos.js");
+    dirty = false; $("#status").textContent = "Arquivo baixado"; $("#status").classList.remove("dirty"); updateGuide();
+    toast("Baixado! Coloque o produtos.js na pasta js do site, substituindo o antigo.");
+  });
+
+  /* ---------- cópias de segurança ---------- */
+  $("#bk-download").addEventListener("click", () => { download(buildFile(), `fbmodas-copia_${stamp()}.js`); toast("Cópia baixada."); });
+  $("#bk-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const w = {}; new Function("window", await f.text())(w);
+      if (!w.LOJA || !Array.isArray(w.PRODUTOS)) throw new Error("formato");
+      if (!confirm(`Restaurar "${f.name}"? Ele tem ${w.PRODUTOS.length} produto(s). Tudo na tela será trocado por esta cópia.`)) return;
+      snapshot(); load(w.LOJA, w.PRODUTOS, w.CORES); current = null; selected.clear(); renderAll(); markDirty();
+      toast("Cópia restaurada. Confira e clique em Salvar alterações.");
+    } catch (err) { alert("Esse arquivo não é uma cópia válida do site."); }
+    e.target.value = "";
+  });
+
+  /* ---------- iniciar ---------- */
+  function renderAll() { drawCatFilter(); drawList(); drawEditor(); drawOfertas(); drawHome(); drawPerks(); drawBanners(); drawCats(); drawFaq(); drawColors(); drawLoja(); drawTema(); }
+  load(window.LOJA, window.PRODUTOS, window.CORES);
+  renderAll(); snapshot(); updateGuide();
+})();
+</script>
+</body>
+</html>

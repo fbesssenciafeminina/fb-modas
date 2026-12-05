@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus favoritos — FB Modas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/produtos.js"></script>
+<script src="js/tema.js"></script>
+</head>
+<body data-page="favoritos">
+<div id="site-header"></div>
+
+<main class="container" style="padding-bottom:64px">
+  <nav class="crumbs" aria-label="Você está em"><a href="index.html">Home</a><span aria-hidden="true">›</span><b>Favoritos</b></nav>
+  <div class="cat-head">
+    <div><h1>Meus favoritos</h1><p id="fav-total"></p></div>
+    <div id="fav-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="fav-all">Colocar todos na sacola</button>
+      <button type="button" class="btn btn-outline" id="fav-clear">Limpar favoritos</button>
+    </div>
+  </div>
+  <p class="note" style="margin:-12px 0 24px">Seus favoritos ficam guardados neste navegador, sem precisar de cadastro. Se você sair do site, eles continuam aqui quando voltar.</p>
+  <div id="fav-list"></div>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
